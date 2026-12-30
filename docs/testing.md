@@ -1,6 +1,6 @@
 # Testing
 
-Status: 2026-12-30. No code exists yet, so this page describes the plan. The only check that runs today is the one for the documentation.
+Status: 2026-12-30. Unit and property-based tests exist for the model and the sources. The other layers are a plan.
 
 ## Test-driven workflow
 
@@ -100,9 +100,9 @@ Today:
 
 | Trigger | Jobs |
 |---|---|
-| Pull request and push to `main` | `check`: links and requirement IDs in the documentation, with `node scripts/check-docs.mjs` |
+| Pull request and push to `main` | `check`: links and requirement IDs in the documentation, type check, lint, unit and property-based tests with coverage |
 
-With the first code, the same jobs as in the sister project:
+With the card, the same jobs as in the sister project:
 
 | Trigger | Jobs |
 |---|---|

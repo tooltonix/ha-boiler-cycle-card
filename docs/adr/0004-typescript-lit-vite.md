@@ -1,6 +1,6 @@
 # 4. TypeScript, Lit and Vite
 
-**Status:** proposed, 2026-12-30
+**Status:** accepted, 2026-12-30
 
 **Context.** The sister projects WiFi Tree Card and Zigbee Tree Card use TypeScript in strict mode, Lit, Vite, Vitest, Playwright and Biome.
 

@@ -1,6 +1,6 @@
 # 6. Own charts in SVG, no chart library
 
-**Status:** proposed, 2026-12-30
+**Status:** accepted, 2026-12-30
 
 **Context.** The card needs three simple charts: a timeline of burns, bars per day, and minutes per start per day. Home Assistant uses a large chart library, but does not offer it to cards as a stable interface. A bundled library would exceed the size limit (PERF-3). Many draw on a canvas, where keyboard, screen readers and forced colours need extra work.
 

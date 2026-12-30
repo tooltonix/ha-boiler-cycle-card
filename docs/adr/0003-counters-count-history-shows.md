@@ -1,6 +1,6 @@
 # 3. Counters count, the history shows
 
-**Status:** proposed, 2026-12-30
+**Status:** accepted, 2026-12-30
 
 **Context.** The number of starts can come from the counter of the boiler or from counting the changes of the burner in the history. Counting misses burns that begin and end between two messages, and ends after about 10 days. The counter misses nothing and reaches back for years, but does not say when exactly a burn was or how long it lasted.
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: 2026-12-30. This is the plan. Nothing is built yet.
+Status: 2026-12-30. The model and the sources exist. The card itself is still a plan.
 
 ## Data flow
 
