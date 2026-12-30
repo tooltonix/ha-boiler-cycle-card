@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/tooltonix/ha-boiler-cycle-card/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* name likely causes of cycling phases ([#10](https://github.com/tooltonix/ha-boiler-cycle-card/issues/10)) ([e8489c3](https://github.com/tooltonix/ha-boiler-cycle-card/commit/e8489c3908102724eab417d3f2c6e1318e19b86e))
+
 ## [0.2.0](https://github.com/tooltonix/ha-boiler-cycle-card/compare/v0.1.0...v0.2.0) (2026-12-30)
 
 Is it getting better? The chart now also shows weeks, months and years. A new section compares the last days with those before, or the days before and after you changed something.
