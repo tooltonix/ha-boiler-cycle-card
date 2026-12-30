@@ -2,6 +2,8 @@
 
 ## [0.3.0](https://github.com/tooltonix/ha-boiler-cycle-card/compare/v0.2.0...v0.3.0) (2026-12-30)
 
+Why does it short-cycle? For each cycling phase, the card now says what the data show: hot water just before, more heat than the radiators take, mild weather, or a fixed waiting time. It also says what you can check.
+
 
 ### Features
 
