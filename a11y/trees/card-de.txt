@@ -33,10 +33,21 @@ button "Nächster Start" [disabled]
 list
   listitem [level=1]
     text "09:40 bis 11:56: 13 kurze Starts, je etwa 3,3 Minuten"
+    paragraph
+      text "Vorlauf am Ziel bei 13 von 13 Starts, mit 43 % Leistung. Alle Pausen etwa 8 Minuten."
   listitem [level=1]
     text "Gestern 21:47 bis 22:51: 6 kurze Starts, je etwa 3,6 Minuten"
+    paragraph
+      text "Vorlauf am Ziel bei 6 von 6 Starts, mit 43 % Leistung."
   listitem [level=1]
     text "Gestern 20:48 bis 21:24: 4 kurze Starts, je etwa 3,5 Minuten"
+    paragraph
+      text "Vorlauf am Ziel bei 4 von 4 Starts, mit 43 % Leistung."
+heading "Wahrscheinliche Ursachen" [level=4]
+paragraph
+  text "Die Therme macht mehr Wärme, als die Heizkörper abnehmen. Sind genug davon offen?"
+paragraph
+  text "Gleich lange Pausen sind typisch für eine feste Wartezeit der Therme. Frag deinen Heizungsfachbetrieb, ob sie zu deinem Haus passt."
 button "Als Tabelle zeigen"
 heading "Vergangene Tage" [level=3]
 group "Vergangene Tage"

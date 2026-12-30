@@ -1,6 +1,6 @@
 # Architecture
 
-Status: 2026-12-30, version 0.2.
+Status: 2026-12-30, version 0.3.
 
 ## Data flow
 
@@ -49,12 +49,16 @@ src/
     days.ts             Counters → days, also with gaps and resets
     rating.ts           Limits, levels, the sentence at the top
     phases.ts           Cycling phases
+    causes.ts           Likely causes of cycling phases
+    periods.ts          Days → weeks, months, years
+    compare.ts          Two times side by side
     calendar.ts         Days in the time zone of Home Assistant
   sources/
     source.ts           Interface of all sources
     ems-esp.ts          Unique IDs of EMS-ESP → roles
     manual.ts           Entities set by hand
     recorder.ts         History and statistics, loading only what is new
+    details.ts          Temperatures and power around cycling phases
   ha/                   The few Home Assistant types we need
   i18n/                 en.json, de.json
   shared/               General code, see shared-code.md
@@ -121,6 +125,7 @@ Home Assistant forms days in its own time zone. The card uses `hass.config.time_
 - History and statistics are loaded side by side. Each section shows its own state, so a slow history does not block the rating.
 - Afterwards, live states extend the last burn. History and statistics are asked for every 5 minutes while the card is visible, but only what is new. The last minute of the history is asked for again, because Home Assistant writes it with a delay.
 - The last 61 days are loaded at once: enough for 30 days and for the 30 days before them. Weeks, months, years and a change that is longer ago need all daily rows. They are loaded once, when somebody chooses them.
+- Temperatures and power change every few seconds, so their history is loaded only around the cycling phases on the screen, and once for each.
 - Weeks, months and years are added up from days (`model/periods.ts`), so they follow the same rules for gaps, and the first day of the week can be the one from the profile. Home Assistant would only offer weeks that begin on Monday.
 - If a request fails, the last data stay, with a message and their time.
 

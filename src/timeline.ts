@@ -3,6 +3,7 @@ import { css, html, nothing, svg, type TemplateResult } from 'lit';
 import { formatLength, type Texts, writeMinutes } from './i18n';
 import { isWhole, lengthOf, pauseBefore } from './model/burns';
 import { localHour } from './model/calendar';
+import type { Cause } from './model/causes';
 import type { Burn, BurnRecord, Phase, Span } from './model/types';
 import { hatch, nearest, renderSlider } from './shared/chart';
 
@@ -15,6 +16,36 @@ const LABELS = 18;
 export function clockTime(i18n: Texts, at: number, today: number): string {
   const time = i18n.time(at);
   return at < today ? i18n.t('yesterday_at', { time }) : time;
+}
+
+/** What was seen, for example "Right after hot water. Mild outside: 12 °C." */
+export function describeCauses(
+  i18n: Texts,
+  causes: Cause[],
+  units: { power: string; outdoor: string },
+): string {
+  const { t, number } = i18n;
+  return causes
+    .map((cause) => {
+      switch (cause.kind) {
+        case 'dhw':
+          return t('cause_dhw');
+        case 'heat': {
+          const counts = { count: number(cause.count), all: number(cause.all) };
+          return cause.power === null
+            ? t('cause_heat', counts)
+            : t('cause_heat_power', {
+                ...counts,
+                power: `${number(cause.power, 0)} ${units.power}`,
+              });
+        }
+        case 'mild':
+          return t('cause_mild', { temperature: `${number(cause.outdoor, 0)} ${units.outdoor}` });
+        default:
+          return t('cause_wait', { minutes: writeMinutes(i18n, cause.minutes) });
+      }
+    })
+    .join(' ');
 }
 
 export const describePhase = (i18n: Texts, phase: Phase, today: number): string =>

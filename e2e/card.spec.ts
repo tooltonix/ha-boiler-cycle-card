@@ -196,6 +196,22 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
+test('DAY-2 CAUSE-1: a cycling phase and its likely cause', async ({ page }) => {
+  for (let n = 0; n < 5; n++) {
+    await gateway.send({ burngas: 'on', curburnpow: 43, curflowtemp: 55.2 });
+    await gateway.send({ burngas: 'off', curburnpow: 0, curflowtemp: 50 });
+  }
+  // Home Assistant writes its history every few seconds.
+  await expect(async () => {
+    const card = await openCard(page, 'viewer');
+    await expect(card.locator('.phases').first()).toContainText(
+      /Flow at its target in \d of \d burns, at 43 % power\./,
+      { timeout: 2000 },
+    );
+    await expect(card.locator('.causes').first()).toContainText('Are enough of them open?');
+  }).toPass({ timeout: 40_000 });
+});
+
 // Last, because Home Assistant writes the first statistics of its own after up to 5 minutes.
 test('NUM-2: the numbers of today are complete up to now', async ({ page }) => {
   test.setTimeout(420_000);

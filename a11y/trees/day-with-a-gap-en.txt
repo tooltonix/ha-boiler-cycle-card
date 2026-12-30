@@ -33,10 +33,21 @@ button "Next burn" [disabled]
 list
   listitem [level=1]
     text "09:40 to 11:56: 13 short burns, about 3.3 minutes each"
+    paragraph
+      text "Flow at its target in 13 of 13 burns, at 43 % power. All pauses about 8 minutes."
   listitem [level=1]
     text "Yesterday 21:47 to 22:51: 6 short burns, about 3.6 minutes each"
+    paragraph
+      text "Flow at its target in 6 of 6 burns, at 43 % power."
   listitem [level=1]
     text "Yesterday 20:48 to 21:24: 4 short burns, about 3.5 minutes each"
+    paragraph
+      text "Flow at its target in 4 of 4 burns, at 43 % power."
+heading "Likely causes" [level=4]
+paragraph
+  text "The boiler makes more heat than the radiators take. Are enough of them open?"
+paragraph
+  text "Equal pauses are typical of a fixed waiting time in the boiler. Ask your heating engineer if it fits your home."
 button "Show as table"
 heading "Past days" [level=3]
 group "Past days"
@@ -108,8 +119,19 @@ image "Burns on January 10: 20 burns, 2 cycling phases"
 list
   listitem [level=1]
     text "19:54 to 20:31: 4 short burns, about 4 minutes each"
+    paragraph
+      text "Right after hot water. Flow at its target in 4 of 4 burns, at 43 % power."
   listitem [level=1]
     text "17:08 to 17:53: 5 short burns, about 3.6 minutes each"
+    paragraph
+      text "Flow at its target in 5 of 5 burns, at 43 % power. All pauses about 7 minutes."
+heading "Likely causes" [level=4]
+paragraph
+  text "The boiler was still hot from hot water. Do the phases follow hot water on other days too?"
+paragraph
+  text "The boiler makes more heat than the radiators take. Are enough of them open?"
+paragraph
+  text "Equal pauses are typical of a fixed waiting time in the boiler. Ask your heating engineer if it fits your home."
 button "Compare before and after"
 heading "Compare" [level=3]
 group "Compare"
