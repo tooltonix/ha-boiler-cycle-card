@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.1.0 (2026-12-30)
+
+
+### Features
+
+* add the calculations and the EMS-ESP source ([#4](https://github.com/tooltonix/ha-boiler-cycle-card/issues/4)) ([b520f5d](https://github.com/tooltonix/ha-boiler-cycle-card/commit/b520f5d814f778f6b846ea9f70fc8157b63b55d8))
+* add the card ([#5](https://github.com/tooltonix/ha-boiler-cycle-card/issues/5)) ([b55c02f](https://github.com/tooltonix/ha-boiler-cycle-card/commit/b55c02fe44ae15e4c1c7be27a3e4eb4e9f24b14d))
