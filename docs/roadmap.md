@@ -1,0 +1,60 @@
+# Roadmap
+
+Each version is usable on its own.
+
+## Before the first code
+
+- [x] Compared with similar projects
+- [x] Checked with one real boiler that the counters and the history fit together
+- [x] Specification, decisions, architecture
+- [ ] Specification approved
+- [ ] Sketch of the card, at 320 px and on a desktop, light and dark
+
+## 0.1 – Does my boiler short-cycle?
+
+Analysis of the current state only: what EMS-ESP reports and what Home Assistant has recorded of it. No advice yet.
+
+- [ ] Project setup, CI, demo with invented boilers
+- [ ] Find the entities of EMS-ESP, or set them by hand (SRC)
+- [ ] Days from the counters, burns from the history (NUM)
+- [ ] Rating for heating (RATE)
+- [ ] What the boiler does now (NOW)
+- [ ] Last 24 hours with cycling phases (DAY)
+- [ ] Last 7 or 30 days, details of a day, data as tables (PAST-1 to PAST-3, PAST-5, PAST-6)
+- [ ] English and German, visual editor
+- [ ] End-to-end tests in Home Assistant
+- [ ] Accessibility: every criterion of WCAG 2.2 A and AA checked
+- [ ] README checked by following it in a fresh Home Assistant
+
+## 0.2 – Is it getting better?
+
+- [ ] Weeks, months and years (PAST-4)
+- [ ] Compare two periods, before and after a change (COMP)
+
+## 0.3 – Why?
+
+- [ ] Likely causes and next steps (CAUSE)
+
+## 0.4 – What does it cost?
+
+- [ ] Gas meter, gas per degree day (GAS)
+
+## Default catalog
+
+- [ ] First release, checked with `hacs/action` without exceptions
+- [ ] Apply for the default catalog
+
+## Later
+
+- Detect the entities of other integrations, such as OpenTherm Gateway or ViCare
+- Several boilers in one card
+- Show changes of settings that the boiler reports, such as its waiting time, as marks in the charts
+
+## 1.0
+
+- [ ] No open accessibility or usability requirement without a documented reason
+- [ ] Feedback from at least three installations with different boilers
+
+## Definition of done
+
+A change is done when its tests name the requirement, CI is green, the documentation is updated and both languages are complete. A change to the interface also passes the accessibility checks, was looked at in a browser in the states it touches, and leaves [accessibility.md](accessibility.md) correct.
