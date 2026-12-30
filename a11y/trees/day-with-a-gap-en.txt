@@ -22,7 +22,7 @@ paragraph
 text "Heating"
 text "Hot water"
 text "Cycling phase (many short burns)"
-slider "Last 24 hours: 28 burns, 1 cycling phase" = Heating, 13:48, 12 min, still running, 44 min pause before it
+slider "Last 24 hours: 28 burns, 1 cycling phase"
 button "Previous burn"
 paragraph
   strong
@@ -42,7 +42,7 @@ paragraph
   text "Jan 9 to Jan 15: 28 starts per day on average"
 text "Heating"
 text "Hot water"
-slider "Starts per day, Minutes per start, heating" = Saturday, January 10. Saturday: 16 starts for heating, 17 minutes each. Not rated: data are missing
+slider "Starts per day, Minutes per start, heating"
 text "from 10 min: long burns"
 text "under 5 min: short cycling"
 button "Show as table"

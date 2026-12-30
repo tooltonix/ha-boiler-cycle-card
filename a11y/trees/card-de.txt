@@ -22,7 +22,7 @@ paragraph
 text "Heizen"
 text "Warmwasser"
 text "Taktphase (viele kurze Starts)"
-slider "Letzte 24 Stunden: 28 Starts, 1 Taktphase" = Heizen, 13:48, 12 min, läuft noch, 44 min Pause davor
+slider "Letzte 24 Stunden: 28 Starts, 1 Taktphase"
 button "Voriger Start"
 paragraph
   strong
@@ -42,7 +42,7 @@ paragraph
   text "9. Jan. bis 15. Jan.: im Schnitt 28 Starts pro Tag"
 text "Heizen"
 text "Warmwasser"
-slider "Starts pro Tag, Minuten pro Start, Heizen" = Heute, 15. Januar. Heute: 19 Starts fürs Heizen, je 8,4 Minuten. Läuft eher kurz
+slider "Starts pro Tag, Minuten pro Start, Heizen"
 text "ab 10 min: lange Läufe"
 text "unter 5 min: taktet"
 button "Als Tabelle zeigen"

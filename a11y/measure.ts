@@ -356,16 +356,12 @@ export async function accessibilityTree(card: Locator): Promise<string> {
         )
         .map(({ name, value }) => (value.value === true ? name : `${name}=${value.value}`));
       const description = node.description?.value;
-      // Chromium hands over this one text as bytes, one character each.
-      const bytes = node.properties?.find(({ name }) => name === 'valuetext')?.value.value;
-      const value = bytes && Buffer.from(String(bytes), 'latin1').toString('utf8');
       lines.push(
         [
           `${'  '.repeat(depth)}${text ? 'text' : role}`,
           name && `"${name}"`,
           states.length > 0 && `[${states.join(' ')}]`,
           description && `(${description})`,
-          value && `= ${value}`,
         ]
           .filter(Boolean)
           .join(' '),

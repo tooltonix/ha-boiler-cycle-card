@@ -74,6 +74,22 @@ afterEach(() => {
 });
 
 describe('rating', () => {
+  it('LAY-1 accepts everything that Home Assistant sets on a card', async () => {
+    await mount();
+    const before = root().innerHTML.length;
+    Object.assign(card, {
+      layout: 'grid',
+      isPanel: false,
+      editMode: false,
+      lovelace: {},
+      index: 0,
+    });
+    Object.assign(card, { connectedWhileHidden: true, path: [0, 0], view: 0, narrow: true });
+    card.requestUpdate();
+    await settle();
+    expect(root().innerHTML.length).toBe(before);
+  });
+
   it('RATE-1 RATE-2 RATE-6 rates today with a word, a symbol and the numbers', async () => {
     await mount();
     expect(textOf('.verdict')).toBe(

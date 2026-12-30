@@ -99,13 +99,13 @@ export class BoilerCycleCard extends LitElement {
   private readonly announcer = new Announcer(() => this.changed());
   private readonly focusKeeper = new FocusKeeper(() => this.shadowRoot);
   private readonly sizes = new ResizeObserver((entries) => {
-    const before = this.layout;
+    const before = this.sizeKey;
     for (const { target, contentRect } of entries) {
       if (target === this) this.width = contentRect.width - PADDING;
       else this.scale = Math.max(1, Math.round((contentRect.height / PROBE) * 10) / 10);
     }
     // Not at once: drawing while sizes are measured makes the browser complain.
-    if (this.layout !== before) requestAnimationFrame(() => this.changed());
+    if (this.sizeKey !== before) requestAnimationFrame(() => this.changed());
   });
   private readonly sight = new IntersectionObserver((entries) => {
     this.visible = entries.at(-1)?.isIntersecting ?? false;
@@ -162,7 +162,8 @@ export class BoilerCycleCard extends LitElement {
     this.announcer.stop();
   }
 
-  private get layout(): string {
+  /** Not `layout`: Home Assistant sets that on every card. */
+  private get sizeKey(): string {
     return `${this.width < NARROW} ${this.width < WIDE} ${this.scale}`;
   }
 
