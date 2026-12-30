@@ -1,6 +1,6 @@
 # Specification
 
-Status: 2026-12-30, approved. **The calculations exist, the card does not yet.** The [sketch](sketch.md) shows what 0.1 will look like. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come after 0.1. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
+Status: 2026-12-30, approved. Version 0.1 is built, but not released yet. The [sketch](sketch.md) was the plan for its look. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come after 0.1. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
 
 ## 1. Problem
 
@@ -50,7 +50,7 @@ A gas boiler that starts its burner dozens of times a day, for a few minutes eac
 | SRC-1 | The card finds the entities of EMS-ESP by itself. It looks for their unique ID, never for the entity ID or the name, so renamed and translated entities work. It knows the formats "single instance" and "multiple instances" of EMS-ESP, each with the current names and those from before version 3.6.5. |
 | SRC-2 | With several boilers, the card uses the first one and says so. `device` chooses one. |
 | SRC-3 | Every entity can be set by hand under `entities`. This also makes boilers work that do not use EMS-ESP, if they have the entities. A choice by hand wins over what was found. |
-| SRC-4 | Needed is a counter of starts or an entity that says whether the burner is on. Everything else is optional. What needs a missing entity is left out, without an empty section. The visual editor lists what was found, what is missing and what it would add. |
+| SRC-4 | Needed is a counter of starts or an entity that says whether the burner is on. Everything else is optional. What needs a missing entity is left out, without an empty section. While the dashboard is edited, the card lists what was found and what is missing. |
 | SRC-5 | Without a counter of starts, the card counts the burns in the history. It then says that very short burns can be missing and that the view ends where the history ends. |
 | SRC-6 | It works for all users, including read-only ones. No request needs administrator rights. |
 | SRC-7 | Only `src/sources/` knows names of EMS-ESP. A further source can be added without changing the model or the interface. |
@@ -143,14 +143,14 @@ Rules: every rule is a pure function with its own tests, without AI and without 
 |---|---|
 | SAFE-1 | The card only reads. It calls no Home Assistant action and changes nothing in Home Assistant or the boiler. A test fails if the code contains such a call. |
 | SAFE-2 | Names and states are rendered as text, never as HTML. |
-| SAFE-3 | The card makes no requests to third parties and has no telemetry. In the browser it stores only the chosen range and date of a change, nothing about the boiler. |
+| SAFE-3 | The card makes no requests to third parties and has no telemetry. It stores nothing in the browser. From 0.2 on, it may store the date of a change, but nothing about the boiler. |
 | SAFE-4 | It never judges whether a boiler is safe, and never hides or explains away a fault code. |
 
 ### Accessibility
 
 The target is [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA for the whole card, in every view and state, and for the visual editor as far as the card controls it. This is also the bar that [Home Assistant sets for itself](https://contributors.home-assistant.io/design/foundations/accessibility/). Level AAA applies only where a requirement says so.
 
-Nothing is proven yet. [accessibility.md](accessibility.md) will list the result for each WCAG criterion. Numbers in brackets are WCAG success criteria. Requirements marked *own rule* go beyond WCAG and Home Assistant's guidelines.
+[accessibility.md](accessibility.md) lists the result for each WCAG criterion. Numbers in brackets are WCAG success criteria. Requirements marked *own rule* go beyond WCAG and Home Assistant's guidelines.
 
 | ID | Requirement |
 |---|---|

@@ -114,8 +114,16 @@ export function daysFromBurns(days: CalendarDay[], record: BurnRecord): Day[] {
       covered ? Math.round(count(use).reduce((sum, burn) => sum + lengthOf(burn), 0)) : null;
     return {
       ...day,
-      starts: { all: starts(), heating: starts('heating'), dhw: starts('dhw') },
-      minutes: { all: minutes(), heating: minutes('heating'), dhw: minutes('dhw') },
+      starts: {
+        all: starts(),
+        heating: record.split ? starts('heating') : null,
+        dhw: record.split ? starts('dhw') : null,
+      },
+      minutes: {
+        all: minutes(),
+        heating: record.split ? minutes('heating') : null,
+        dhw: record.split ? minutes('dhw') : null,
+      },
       complete: covered && !record.gaps.some((gap) => gap.end > day.start && gap.start < day.end),
       today,
     };

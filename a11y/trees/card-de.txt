@@ -1,0 +1,89 @@
+sectionheader
+  heading "Therme" [level=2]
+  button "Was heißt das?" (Was heißt das?)
+status [live=polite]
+strong
+  text "Läuft eher kurz"
+paragraph
+  text "Heute: 19 Starts fürs Heizen, je 8,4 Minuten"
+paragraph
+  text "1 Taktphase"
+paragraph
+  strong
+    text "Heizen"
+  text "seit 13:48"
+paragraph
+  text "Leistung 32 %"
+paragraph
+  text "Vorlauf 52,4 °C, Ziel 55 °C"
+heading "Letzte 24 Stunden" [level=3]
+paragraph
+  text "28 Starts, 1 Taktphase"
+text "Heizen"
+text "Warmwasser"
+text "Taktphase (viele kurze Starts)"
+slider "Letzte 24 Stunden: 28 Starts, 1 Taktphase" = Heizen, 13:48, 12 min, läuft noch, 44 min Pause davor
+button "Voriger Start"
+paragraph
+  strong
+    text "Heizen, 13:48, 12 min"
+paragraph
+  text "läuft noch, 44 min Pause davor"
+button "Nächster Start" [disabled]
+list
+  listitem [level=1]
+    text "09:40 bis 11:56: 13 kurze Starts, je etwa 3,3 Minuten"
+button "Als Tabelle zeigen"
+heading "Vergangene Tage" [level=3]
+group "Vergangene Tage"
+  button "7 Tage" [pressed=true]
+  button "30 Tage"
+paragraph
+  text "9. Jan. bis 15. Jan.: im Schnitt 28 Starts pro Tag"
+text "Heizen"
+text "Warmwasser"
+slider "Starts pro Tag, Minuten pro Start, Heizen" = Heute, 15. Januar. Heute: 19 Starts fürs Heizen, je 8,4 Minuten. Läuft eher kurz
+text "ab 10 min: lange Läufe"
+text "unter 5 min: taktet"
+button "Als Tabelle zeigen"
+button "Zurück zu heute" [disabled]
+button "Voriger Tag"
+paragraph
+  strong
+    text "Heute"
+  text ","
+  text "15. Januar"
+paragraph
+  text "Läuft eher kurz, bis jetzt, 1 Taktphase"
+button "Nächster Tag" [disabled]
+table
+  rowgroup
+    row
+      cell
+      columnheader "Heizen"
+        text "Heizen"
+      columnheader "Warmwasser"
+        text "Warmwasser"
+  row
+    rowheader "Starts"
+      text "Starts"
+    cell "19"
+      text "19"
+    cell "1"
+      text "1"
+  row
+    rowheader "Brennzeit"
+      text "Brennzeit"
+    cell "2 h 41 min"
+      text "2 h 41 min"
+    cell "14 min"
+      text "14 min"
+  row
+    rowheader "Pro Start"
+      text "Pro Start"
+    cell "8,4 min"
+      text "8,4 min"
+    cell "14 min"
+      text "14 min"
+paragraph
+  text "Bei der Hälfte der Starts fürs Heizen lief der Brenner höchstens 4 min."

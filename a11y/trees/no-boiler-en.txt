@@ -1,0 +1,8 @@
+sectionheader
+  heading "Boiler" [level=2]
+  button "What does this mean?" (What does this mean?)
+status [live=polite]
+strong
+  text "No boiler found"
+paragraph
+  text "The card looks for a boiler connected through EMS-ESP. You can also choose the entities yourself in the card settings."

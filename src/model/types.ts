@@ -30,6 +30,8 @@ export interface Span {
 /** What the history says about a span of time. */
 export interface BurnRecord extends Span {
   burns: Burn[];
+  /** False: nothing says whether a burn was for hot water, so `use` means nothing. */
+  split: boolean;
   /** Times without data. */
   gaps: Span[];
 }

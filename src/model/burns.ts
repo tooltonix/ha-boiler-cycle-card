@@ -32,9 +32,9 @@ const overlap = (a: Span, b: Span): number =>
   Math.max(0, Math.min(a.end, b.end) - Math.max(a.start, b.start));
 
 /** Turns the recorded changes of the burner into burns (NUM-7, NUM-9). */
-export function readBurns(burner: Change[], dhw: Change[], span: Span): BurnRecord {
+export function readBurns(burner: Change[], dhw: Change[] | null, span: Span): BurnRecord {
   const parts = stretches(burner, span);
-  const hotWater = stretches(dhw, span).filter(({ on }) => on);
+  const hotWater = stretches(dhw ?? [], span).filter(({ on }) => on);
   const burns: Burn[] = [];
   // Both lists are in order, so what ended before this burn is of no use for the next ones.
   let first = 0;
@@ -62,7 +62,7 @@ export function readBurns(burner: Change[], dhw: Change[], span: Span): BurnReco
     });
   });
   const gaps = parts.filter(({ on }) => on === null).map(({ start, end }) => ({ start, end }));
-  return { ...span, burns, gaps };
+  return { ...span, burns, split: dhw !== null, gaps };
 }
 
 export const lengthOf = ({ start, end }: Span): number => (end - start) / MINUTE;
@@ -84,9 +84,18 @@ export function cutRecord(record: BurnRecord, { start, end }: Span): BurnRecord 
     start: Math.max(start, record.start),
     end: Math.min(end, record.end),
     burns: record.burns.filter((burn) => burn.start >= start && burn.start < end),
+    split: record.split,
     gaps: record.gaps
       .filter((gap) => gap.end > start && gap.start < end)
       .map((gap) => ({ start: Math.max(gap.start, start), end: Math.min(gap.end, end) })),
+  };
+}
+
+/** Everything that can be seen between two times, also a burn that began before. */
+export function viewRecord(record: BurnRecord, span: Span): BurnRecord {
+  return {
+    ...cutRecord(record, span),
+    burns: record.burns.filter((burn) => burn.end > span.start && burn.start < span.end),
   };
 }
 

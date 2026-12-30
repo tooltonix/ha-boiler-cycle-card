@@ -1,0 +1,97 @@
+sectionheader
+  heading "Boiler" [level=2]
+  button "What does this mean?" [expanded] (What does this mean?)
+status [live=polite]
+paragraph
+  text "Each start costs gas and wears parts. If the burner runs only a few minutes each time, this is called short cycling."
+paragraph
+  text "A cycling phase is at least four short burns for heating in a row, with short pauses."
+paragraph
+  text "The limits, 5 and 10 minutes per start, are rules of thumb, not a standard."
+paragraph
+  text "Short burns for hot water are normal, so they are not rated."
+strong
+  text "Rather short burns"
+paragraph
+  text "Today: 19 starts for heating, 8.4 minutes each"
+paragraph
+  text "1 cycling phase"
+paragraph
+  strong
+    text "Heating"
+  text "since 13:48"
+paragraph
+  text "Power 32 %"
+paragraph
+  text "Flow 52.4 °C, target 55 °C"
+heading "Last 24 hours" [level=3]
+paragraph
+  text "28 burns, 1 cycling phase"
+text "Heating"
+text "Hot water"
+text "Cycling phase (many short burns)"
+slider "Last 24 hours: 28 burns, 1 cycling phase" = Heating, 13:48, 12 min, still running, 44 min pause before it
+button "Previous burn"
+paragraph
+  strong
+    text "Heating, 13:48, 12 min"
+paragraph
+  text "still running, 44 min pause before it"
+button "Next burn" [disabled]
+list
+  listitem [level=1]
+    text "09:40 to 11:56: 13 short burns, about 3.3 minutes each"
+button "Show as table"
+heading "Past days" [level=3]
+group "Past days"
+  button "7 days" [pressed=true]
+  button "30 days"
+paragraph
+  text "Jan 9 to Jan 15: 28 starts per day on average"
+text "Heating"
+text "Hot water"
+slider "Starts per day, Minutes per start, heating" = Today, January 15. Today: 19 starts for heating, 8.4 minutes each. Rather short burns
+text "from 10 min: long burns"
+text "under 5 min: short cycling"
+button "Show as table"
+button "Back to today" [disabled]
+button "Previous day"
+paragraph
+  strong
+    text "Today"
+  text ","
+  text "January 15"
+paragraph
+  text "Rather short burns, so far, 1 cycling phase"
+button "Next day" [disabled]
+table
+  rowgroup
+    row
+      cell
+      columnheader "Heating"
+        text "Heating"
+      columnheader "Hot water"
+        text "Hot water"
+  row
+    rowheader "Starts"
+      text "Starts"
+    cell "19"
+      text "19"
+    cell "1"
+      text "1"
+  row
+    rowheader "Burner time"
+      text "Burner time"
+    cell "2 h 41 min"
+      text "2 h 41 min"
+    cell "14 min"
+      text "14 min"
+  row
+    rowheader "Per start"
+      text "Per start"
+    cell "8.4 min"
+      text "8.4 min"
+    cell "14 min"
+      text "14 min"
+paragraph
+  text "Half of the burns for heating lasted 4 min or less."

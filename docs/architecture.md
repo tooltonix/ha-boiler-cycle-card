@@ -1,6 +1,6 @@
 # Architecture
 
-Status: 2026-12-30. The model and the sources exist. The card itself is still a plan.
+Status: 2026-12-30, version 0.1.
 
 ## Data flow
 
@@ -35,15 +35,14 @@ Checked with one boiler over seven days: on six of them, both had exactly the sa
 
 ```text
 src/
-  boiler-cycle-card.ts  Lit element: state, loading, sections
-  now.ts                What the boiler does right now
-  timeline.ts           Last 24 hours, single burns
-  days-chart.ts         Starts and minutes per start for each day
-  day-details.ts        Numbers of the selected day
-  data-table.ts         The data of a chart as a table
-  explain.ts            Short explanations of terms
-  editor.ts             Visual editor, with what was found and what is missing
+  boiler-cycle-card.ts  Lit element: sections, choices, announcements
+  loader.ts             What to ask Home Assistant and when, failures
+  facts.ts              Loaded data and live states → what the sections show
+  timeline.ts           Bars of single burns, their text and their table
+  days-chart.ts         Starts and minutes per start for each day, table, numbers of a day
+  editor.ts             The form of the visual editor
   config.ts             Defaults and validation
+  styles.ts             Styles, and colours mixed from those of the theme
   model/                Pure functions, no Lit, no Home Assistant
     types.ts            Burn, Day, Period, Rating
     burns.ts            On and off changes → burns, pauses, cut-off burns
@@ -120,7 +119,8 @@ Home Assistant forms days in its own time zone. The card uses `hass.config.time_
 
 - Nothing is loaded before the card is visible (PERF-5).
 - History and statistics are loaded side by side. Each section shows its own state, so a slow history does not block the rating.
-- Afterwards, live states extend the last burn. New statistics are asked for every 5 minutes while the card is visible.
+- Afterwards, live states extend the last burn. History and statistics are asked for every 5 minutes while the card is visible, but only what is new. The last minute of the history is asked for again, because Home Assistant writes it with a delay.
+- The last 30 days are loaded at once, so another range needs no request.
 - If a request fails, the last data stay, with a message and their time.
 
 ## Tooling and packaging

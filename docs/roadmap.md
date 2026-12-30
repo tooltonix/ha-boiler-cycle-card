@@ -15,16 +15,17 @@ Each version is usable on its own.
 
 Analysis of the current state only: what EMS-ESP reports and what Home Assistant has recorded of it. No advice yet.
 
-- [ ] Project setup, CI, demo with invented boilers
-- [ ] Find the entities of EMS-ESP, or set them by hand (SRC)
-- [ ] Days from the counters, burns from the history (NUM)
-- [ ] Rating for heating (RATE)
-- [ ] What the boiler does now (NOW)
-- [ ] Last 24 hours with cycling phases (DAY)
-- [ ] Last 7 or 30 days, details of a day, data as tables (PAST-1 to PAST-3, PAST-5, PAST-6)
-- [ ] English and German, visual editor
+- [x] Project setup, CI, demo with an invented boiler
+- [x] Find the entities of EMS-ESP, or set them by hand (SRC)
+- [x] Days from the counters, burns from the history (NUM)
+- [x] Rating for heating (RATE)
+- [x] What the boiler does now (NOW)
+- [x] Last 24 hours with cycling phases (DAY)
+- [x] Last 7 or 30 days, details of a day, data as tables (PAST-1 to PAST-3, PAST-5, PAST-6)
+- [x] English and German, visual editor
 - [ ] End-to-end tests in Home Assistant
-- [ ] Accessibility: every criterion of WCAG 2.2 A and AA checked
+- [x] Accessibility: every criterion of WCAG 2.2 A and AA checked, except for the visual editor
+- [ ] Accessibility of the visual editor, in Home Assistant
 - [ ] README checked by following it in a fresh Home Assistant
 
 ## 0.2 – Is it getting better?

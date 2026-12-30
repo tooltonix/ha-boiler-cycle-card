@@ -15,3 +15,13 @@ export interface RegistryEntry {
   device_id?: string | null;
   disabled_by?: string | null;
 }
+
+export interface HomeAssistant {
+  states: Record<string, HassEntity | undefined>;
+  /** The entity registry as the frontend keeps it. Another object after every change. */
+  entities?: unknown;
+  config?: { time_zone?: string };
+  language?: string;
+  locale?: { language: string; time_format?: string };
+  callWS<T>(message: { type: string } & Record<string, unknown>): Promise<T>;
+}
