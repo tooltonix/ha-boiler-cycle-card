@@ -49,8 +49,8 @@ describe('languages', () => {
     const time = (language: string, timeFormat?: string, timeZone = 'UTC') =>
       localizer(language, { timeFormat, timeZone }).time(at);
     expect(time('en', '24')).toBe('15:30');
-    expect(time('en')).toMatch(/03:30\sPM/);
-    expect(time('de', '12')).toContain('03:30');
+    expect(time('en')).toMatch(/^3:30\sPM$/);
+    expect(time('de', '12')).toMatch(/^3:30/);
     expect(time('de')).toBe('15:30');
     expect(time('de', undefined, 'Europe/Berlin')).toBe('17:30');
     expect(localizer('de', { timeZone: 'UTC' }).dateTime(at)).toContain('4. Mai');
@@ -62,6 +62,7 @@ describe('values', () => {
 
   it.each([
     [0, '0 min'],
+    [0.3, 'under 1 min'],
     [14.4, '14 min'],
     [59.6, '1 h 0 min'],
     [134, '2 h 14 min'],

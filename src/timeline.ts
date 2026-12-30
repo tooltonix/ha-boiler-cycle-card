@@ -1,6 +1,6 @@
 /** Burns as bars on a time axis (DAY-1 to DAY-4). */
 import { css, html, nothing, svg, type TemplateResult } from 'lit';
-import { formatLength, formatMinutes, type Texts } from './i18n';
+import { formatLength, type Texts, writeMinutes } from './i18n';
 import { isWhole, lengthOf, pauseBefore } from './model/burns';
 import { localHour } from './model/calendar';
 import type { Burn, BurnRecord, Phase, Span } from './model/types';
@@ -22,7 +22,7 @@ export const describePhase = (i18n: Texts, phase: Phase, today: number): string 
     from: clockTime(i18n, phase.start, today),
     to: i18n.time(phase.end),
     count: i18n.number(phase.count),
-    minutes: formatMinutes(i18n, phase.minutes),
+    minutes: writeMinutes(i18n, phase.minutes),
   });
 
 /** What a burn was for, if anything says so. */

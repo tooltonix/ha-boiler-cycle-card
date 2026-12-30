@@ -1,0 +1,17 @@
+# Throwaway Home Assistant and MQTT broker. The tests play the gateway. No boiler and no real gateway is
+# involved. All data is gone after "down -v".
+name: boiler-cycle-card-e2e
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:-2026.12}
+    ports: ["127.0.0.1:${E2E_PORT:-18124}:8123"]
+    volumes:
+      - data:/config
+      - ./config/configuration.yaml:/config/configuration.yaml:ro
+      - ../dist:/config/www/card:ro
+  mqtt:
+    image: eclipse-mosquitto:2
+    # Without a login, so it has no port outside the network of these two containers.
+    command: mosquitto -c /mosquitto-no-auth.conf
+volumes:
+  data:

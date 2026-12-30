@@ -6,13 +6,14 @@ This page does not claim conformance. It says what was checked, how, and what wa
 
 ## Last check
 
-2026-12-30, version 0.1 before its release, in Chromium, on the demo with an invented boiler. The visual editor and the card inside Home Assistant were **not checked yet**; that comes with the end-to-end tests ([roadmap](roadmap.md)).
+2026-12-30, version 0.1.0, in Chromium: on the demo with an invented boiler, and in Home Assistant 2026.12.4, there with the visual editor too.
 
 Found and fixed during this check:
 
 - With text at 200 %, tables were wider than the card, labels of the charts ran into each other, and the names in the list of found entities overlapped their values.
 - The buttons to step through the days moved by a few pixels when the text between them got another line.
 - When finding the boiler failed, screen readers were not told.
+- In the visual editor, the field for the boiler had no visible name. Home Assistant gives the name of a device field to screen readers only. It now stands in the line below the field.
 
 ## Kinds of check
 
@@ -67,7 +68,7 @@ Found and fixed during this check:
 | 1.3.5 Identify Input Purpose | AA | Not applicable | Read: there is no input field |
 | 1.4.1 Use of Color | A | Met | Test A11Y-12. Heating and hot water have separate lanes and a legend, the rating has a word and a symbol, incomplete days are hatched and named |
 | 1.4.2 Audio Control | A | Not applicable | Read: there is no sound |
-| 1.4.3 Contrast (Minimum) | AA | Met | axe in every state, and measured in four themes, test A11Y-10 |
+| 1.4.3 Contrast (Minimum) | AA | Card: met. Editor: **violated by HA** | axe in every state, and measured in four themes, test A11Y-10. In the editor, see [known gaps](#known-gaps) |
 | 1.4.4 Resize Text | AA | Met | Measured at 200 % text on phone and desktop, test A11Y-13. Charts leave out labels, but not the first and the last |
 | 1.4.5 Images of Text | AA | Met | Read: there are none |
 | 1.4.10 Reflow | AA | Met | Measured at 320 px and 320 × 256 px, test A11Y-14 |
@@ -111,8 +112,8 @@ Found and fixed during this check:
 | 3.2.3 Consistent Navigation | AA | HA | Read: concerns sets of pages |
 | 3.2.4 Consistent Identification | AA | Met | Texts, read: the same function has the same name |
 | 3.2.6 Consistent Help | A | HA | Read: concerns sets of pages |
-| 3.3.1 Error Identification | A | Not checked | Only the visual editor takes input |
-| 3.3.2 Labels or Instructions | A | Not checked | Only the visual editor takes input |
+| 3.3.1 Error Identification | A | Met | Editor: `e2e/editor.spec.ts` enters a wrong value |
+| 3.3.2 Labels or Instructions | A | Met | Editor: test A11Y-20 looks for the name of every field |
 | 3.3.3 Error Suggestion | AA | Met | Texts, read: every configuration error names the option and what it accepts |
 | 3.3.4 Error Prevention | AA | Not applicable | Read: no legal, financial or stored data |
 | 3.3.7 Redundant Entry | A | Not applicable | Read: nothing is asked twice |
@@ -130,13 +131,13 @@ WCAG 2.2 no longer contains 4.1.1.
 ### Own rules
 
 - A11Y-5: this table is its evidence.
-- A11Y-4, A11Y-9, A11Y-20, THEME-3 and THEME-4 are about dialogs, panels and fields. The card has none. A test fails if one is added.
+- A11Y-4, A11Y-9, THEME-3 and THEME-4 are about dialogs and panels. The card has none. A test fails if one is added. Fields (A11Y-20) exist only in the visual editor.
 - A11Y-21 (forced colours) was simulated in Chromium, but not checked on Windows.
 
 ## Known gaps
 
 - **No tests with real screen readers,** voice control, switch devices or a real high contrast mode. Not verifiable with the means of this project. Nobody should conclude that they work.
 - **Only Chromium.** Firefox and Safari were not checked.
-- **Visual editor:** not checked yet. Its fields belong to Home Assistant. In the default dark theme, their labels have a contrast of 4.34:1 instead of 4.5:1, which was measured with the sister project [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
+- **Visual editor, 1.4.3:** in the default dark theme, the labels inside the text fields of Home Assistant have a contrast of 4.34:1 instead of 4.5:1. This was measured with the sister project [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card), whose editor has the same fields. axe checks the editor in the light theme only, so that nothing has to be ignored.
 - **Themes, 1.4.3 and 1.4.11:** the card uses the colours of the theme. If they are too weak against each other, so is the card.
 - **Labels of a chart are left out** with large text and with 30 days. The step buttons and the table name every day.

@@ -23,9 +23,8 @@ Analysis of the current state only: what EMS-ESP reports and what Home Assistant
 - [x] Last 24 hours with cycling phases (DAY)
 - [x] Last 7 or 30 days, details of a day, data as tables (PAST-1 to PAST-3, PAST-5, PAST-6)
 - [x] English and German, visual editor
-- [ ] End-to-end tests in Home Assistant
-- [x] Accessibility: every criterion of WCAG 2.2 A and AA checked, except for the visual editor
-- [ ] Accessibility of the visual editor, in Home Assistant
+- [x] End-to-end tests in Home Assistant
+- [x] Accessibility: every criterion of WCAG 2.2 A and AA checked
 - [ ] README checked by following it in a fresh Home Assistant
 
 ## 0.2 – Is it getting better?

@@ -55,9 +55,11 @@ export function createLocalizer<Key extends string>(
       ? 'h23'
       : new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle;
   const zone = timeZone ? { timeZone } : {};
+  const half = timeFormat === '12' || hourCycle === 'h12' || hourCycle === 'h11';
   const clock: Intl.DateTimeFormatOptions = {
     ...zone,
-    hour: '2-digit',
+    // "3:30 PM", but "03:30".
+    hour: half ? 'numeric' : '2-digit',
     minute: '2-digit',
     ...(timeFormat === '12' ? { hour12: true } : { hourCycle }),
   };

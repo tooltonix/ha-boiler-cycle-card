@@ -61,5 +61,8 @@ export function configForm(language: string) {
     ],
     computeLabel: ({ name }: { name: string }) =>
       t((ROLES.some((role) => role === name) ? `role_${name}` : `editor_${name}`) as Key),
+    // The device field of Home Assistant shows its label to screen readers only (A11Y-20).
+    computeHelper: ({ name }: { name: string }) =>
+      name === 'device' ? t('editor_device_help') : undefined,
   };
 }

@@ -1,0 +1,11 @@
+# Without default_config, which would look for real devices on the network.
+homeassistant:
+  name: Test
+  unit_system: metric
+  time_zone: Europe/Berlin
+frontend:
+config:
+history:
+recorder:
+  # Soon enough for the tests.
+  commit_interval: 1
