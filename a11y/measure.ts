@@ -116,7 +116,7 @@ export const contrasts = (card: Locator): Promise<Contrast[]> =>
     for (const shape of all('svg rect:not(.selected, [fill]), svg line:not(.axis)')) {
       const { fill, stroke } = getComputedStyle(shape);
       const css = fill === 'none' || shape.localName === 'line' ? stroke : fill;
-      const name = shape.className.baseVal || shape.localName;
+      const name = shape.getAttribute('class') || shape.localName;
       const colour = parse(css);
       const [, back] = paint(parents(shape), colour, [255, 255, 255, 1], false) as Colour[];
       for (const below of [

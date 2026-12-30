@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (path: string): string => readFileSync(path, 'utf8');
@@ -13,6 +13,7 @@ const requirements = [
   ...read('docs/spec.md').matchAll(/^\| ([A-Z0-9]+-\d+) \| (\*\*0\.\d\.\*\*)?/gm),
 ].map(([, id = '', later]) => ({ id, later: later !== undefined }));
 const titles = ['test', 'a11y', 'e2e']
+  .filter(existsSync)
   .flatMap((folder) => files(folder, '.ts'))
   .flatMap((file) => [
     ...read(file).matchAll(/(?:\b(?:test|it|describe)|\])\)?\(\s*(['"`])(.*?)\1/gs),

@@ -104,7 +104,8 @@ export class BoilerCycleCard extends LitElement {
       if (target === this) this.width = contentRect.width - PADDING;
       else this.scale = Math.max(1, Math.round((contentRect.height / PROBE) * 10) / 10);
     }
-    if (this.layout !== before) this.changed();
+    // Not at once: drawing while sizes are measured makes the browser complain.
+    if (this.layout !== before) requestAnimationFrame(() => this.changed());
   });
   private readonly sight = new IntersectionObserver((entries) => {
     this.visible = entries.at(-1)?.isIntersecting ?? false;
