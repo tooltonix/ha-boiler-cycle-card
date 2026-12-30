@@ -15,13 +15,13 @@ Changes in behaviour update [docs/spec.md](docs/spec.md) in the same pull reques
 
 - Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org), for example `feat: show the pause between two burns`.
 - Versions follow [Semantic Versioning](https://semver.org). Changing an option or the element name incompatibly is a breaking change.
-- release-please will prepare the changelog and version once the first code is in. Merging its pull request will create the tag and the release with the built file.
+- release-please prepares the changelog and version in a pull request. Merging it creates the tag and the release with the built file.
 
 ## Repository rules
 
-The ruleset `protect-main` requires a pull request and the green check `check`. When end-to-end tests are added, their checks will join the ruleset. Whoever changes the test matrix also changes the ruleset, otherwise pull requests wait for a check that never runs.
+The ruleset `protect-main` requires a pull request and the green checks `check` and `e2e` (one for each version of Home Assistant). Whoever changes the test matrix also changes the ruleset, otherwise pull requests wait for a check that never runs.
 
-The Marketplace check (`validate`) will also run on pull requests once the first code is in, but not for forks: it looks for the card in the releases of the repository, and a fork has none.
+The Marketplace check (`validate`) runs after each release and once a week. It looks for the card in the latest release.
 
 GitHub does not start CI for pull requests that a workflow opened. Push a commit to the release pull request to start it.
 

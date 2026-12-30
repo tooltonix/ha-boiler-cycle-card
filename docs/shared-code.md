@@ -4,7 +4,7 @@
 
 | File | From | Changes |
 |---|---|---|
-| `localizer.ts` | `src/shared/localizer.ts` | Also dates, times, lists and lengths of time. The time zone and the 12 or 24 hour clock are arguments |
+| `localizer.ts` | `src/shared/localizer.ts` | Also dates, times, lists and lengths of time. The time zone and the 12 or 24 hour clock are arguments. With 12 hours, no zero in front |
 | `config.ts` | `src/shared/config.ts` | Without the check for switches, which no option needs |
 | `announcer.ts` | `src/shared/announcer.ts` | None |
 | `focus.ts` | `src/shared/focus.ts` | None |

@@ -13,7 +13,7 @@ import {
   withoutStatistics,
 } from './facts';
 import type { HassEntity, HomeAssistant } from './ha/types';
-import { formatMinutes, type Key, localizer, type Texts } from './i18n';
+import { formatMinutes, type Key, localizer, type Texts, writeMinutes } from './i18n';
 import { LOADED_DAYS, Loader } from './loader';
 import { cutRecord, medianLength, viewRecord } from './model/burns';
 import { lastDays } from './model/calendar';
@@ -306,7 +306,7 @@ export class BoilerCycleCard extends LitElement {
     if (starts === null || minutes === null) return null;
     return this.i18n.plural(scope === 'heating' ? 'summary_heating' : 'summary_all', starts, {
       day: this.dayName(day),
-      minutes: formatMinutes(this.i18n, minutes),
+      minutes: writeMinutes(this.i18n, minutes),
     });
   }
 

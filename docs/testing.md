@@ -1,6 +1,6 @@
 # Testing
 
-Status: 2026-12-30. All layers exist except the end-to-end tests, which are the next step ([roadmap](roadmap.md)).
+Status: 2026-12-30. All layers exist.
 
 ## Test-driven workflow
 
@@ -67,20 +67,20 @@ A rule is never switched off and no exception is added to make a check pass. Wha
 
 ## End-to-end setup
 
-Docker Compose will start one Home Assistant with a test configuration and one MQTT broker. A small script sends MQTT discovery messages in the format of EMS-ESP for an invented boiler. Home Assistant creates the entities through its MQTT integration. During setup, the script imports long-term statistics with invented values through `recorder/import_statistics`, as administrator. History cannot be imported this way, so the burns in the history are those the script sends itself. No boiler and no gateway is needed, and none is ever contacted.
+Docker Compose starts one Home Assistant with a test configuration and one MQTT broker. `e2e/gateway.ts` sends MQTT discovery messages in the format of EMS-ESP for an invented boiler. Home Assistant creates the entities through its MQTT integration. During setup, `e2e/setup.ts` imports long-term statistics with invented values through `recorder/import_statistics`, as administrator. History cannot be imported this way, so the burns in the history are the few that the tests send themselves. No boiler and no gateway is needed, and none is ever contacted.
 
 Journeys:
 
 1. A read-only user sees the card without any option (SRC-1, SRC-6).
 2. A renamed entity is still found (SRC-1).
-3. The numbers of today are complete up to now (NUM-2).
+3. The numbers of today are complete up to now (NUM-2). This test runs last, because Home Assistant writes its first statistics after up to 5 minutes.
 4. The boiler becomes unavailable: the card says so (NOW-3).
 5. A day is chosen by keyboard (PAST-3, A11Y-1).
 6. A chart shows its data as a table (PAST-5).
 7. The visual editor lists found and missing entities (SRC-4).
 8. The interface is set to German (I18N-1).
 
-They will run in a phone-sized window, together with axe and keyboard checks. Each run starts with a fresh instance, because the setup creates the users. Tests wait for visible conditions, never for fixed times.
+They run in a phone-sized window, together with axe and keyboard checks. Each run starts with a fresh instance, because the setup creates the users. Tests wait for visible conditions, never for fixed times.
 
 ## Fixtures
 
@@ -92,18 +92,10 @@ Never commit data of a real home.
 
 ## CI
 
-Today:
-
 | Trigger | Jobs |
 |---|---|
+| Pull request and push to `main` | `e2e`: end-to-end tests on the minimum and the current stable Home Assistant |
 | Pull request and push to `main` | `check`: links and requirement IDs in the documentation, type check, lint, unit, property-based and component tests with coverage, build, bundle size, build of the demo, accessibility checks |
-
-With the release, the same jobs as in the sister project:
-
-| Trigger | Jobs |
-|---|---|
-| Pull request and push to `main` | Type check, lint, unit, property and component tests, build, bundle size, build of the demo, accessibility checks, end-to-end on the minimum and the current stable Home Assistant |
-| Pull request, except from forks | Marketplace check (`hacs/action`) |
 | Release | Unit tests, build, bundle size, then the Marketplace check on the new release |
 | Weekly | Marketplace check |
 
