@@ -20,7 +20,7 @@ describe('languages', () => {
     const unused = Object.keys(en).filter((name) => {
       const base = name.replace(/_(one|other)$/, '');
       // Built from a part and a value: `level_${level}`.
-      return !code.includes(`'${base}'`) && !/^(level|reason|role|editor)_/.test(name);
+      return !code.includes(`'${base}'`) && !/^(level|reason|role|editor|unit)_/.test(name);
     });
     expect(unused).toEqual([]);
   });

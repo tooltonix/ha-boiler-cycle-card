@@ -51,7 +51,7 @@ describe('structure', () => {
       /callService|callApi|call_service|sendMessage|fire_event|perform-action/,
     );
     const commands = [...all.matchAll(/type: '([\w/]+\/[\w/]+)'/g)].map(([, type]) => type);
-    expect(commands.sort()).toEqual([
+    expect([...new Set(commands)].sort()).toEqual([
       'config/entity_registry/list',
       'history/history_during_period',
       'recorder/statistics_during_period',

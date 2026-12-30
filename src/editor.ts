@@ -29,6 +29,7 @@ export function configForm(language: string) {
           },
         },
       },
+      { name: 'change', selector: { date: {} } },
       { name: 'device', selector: { device: { filter: { integration: 'mqtt' } } } },
       {
         // Not `expandable`: an open one refers to an element that does not exist (aria-controls).

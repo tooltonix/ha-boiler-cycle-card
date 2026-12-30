@@ -1,6 +1,6 @@
 # Specification
 
-Status: 2026-12-30, approved. Version 0.1 is built. The [sketch](sketch.md) was the plan for its look. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come after 0.1. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
+Status: 2026-12-30, approved. Versions 0.1 and 0.2 are built. The [sketch](sketch.md) was the plan for its look. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come later. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
 
 ## 1. Problem
 
@@ -12,7 +12,7 @@ A gas boiler that starts its burner dozens of times a day, for a few minutes eac
 
 **Goals**
 
-- Answers three questions at a glance: Does my boiler short-cycle? When? Is it getting better (from 0.2)?
+- Answers three questions at a glance: Does my boiler short-cycle? When? Is it getting better?
 - Works right after installation, without helpers, templates or YAML, for a boiler connected through [EMS-ESP](https://emsesp.org).
 - Shows the past from the first day on, as far back as Home Assistant has data.
 - Keeps heating and hot water apart, because short burns for hot water are normal.
@@ -106,7 +106,7 @@ A gas boiler that starts its burner dozens of times a day, for a few minutes eac
 | PAST-1 | A chart shows one bar per day for the last 7 or 30 days: the starts, split into heating and hot water. Below it, aligned to the same days, is a second chart with the minutes per start for heating. There is never a second scale in one chart. |
 | PAST-2 | The second chart shows the limits of the rating as lines with their names. |
 | PAST-3 | Selecting a day shows its numbers: starts, burner minutes and minutes per start, each for heating and hot water, plus the rating. As long as the history has the day, it also shows its timeline and its cycling phases. |
-| PAST-4 | **0.2.** Weeks, months and years, with buttons to go back and forward. The numbers are totals, and the average per day makes a running month comparable with a full one. |
+| PAST-4 | The same chart shows weeks, months or years, twelve at a time, as far back as Home Assistant has recorded the counters. Buttons go back and forward. The bars show the average per day, because only that makes a running month comparable with a full one; the details also have the totals. Days without complete data are left out of the average, and the card says how many days have data. Weeks begin on the day set in the user's profile. |
 | PAST-5 | Each chart has the same data as a table, one tap away. |
 | PAST-6 | With 30 days on a phone, a bar is narrower than a finger. A tap anywhere in the chart picks the nearest day, and previous and next buttons of full size step through the days (A11Y-2). |
 
@@ -114,10 +114,10 @@ A gas boiler that starts its burner dozens of times a day, for a few minutes eac
 
 | ID | Requirement |
 |---|---|
-| COMP-1 | **0.2.** The card compares two periods of the same length, for example the last 7 days with the 7 days before: starts per day, minutes per start, burner hours per day. |
-| COMP-2 | **0.2.** A date can be set as the day of a change, such as a new heating curve. The card then compares the days before and after it, without the day itself. |
-| COMP-3 | **0.2.** With an outdoor sensor, both average temperatures are shown. If they differ by more than 3 °C, the card says that the weather alone may explain the difference. |
-| COMP-4 | **0.2.** Incomplete days are left out, and the card says how many days are left on each side. |
+| COMP-1 | The card compares the last 7 or 30 finished days with as many days before: starts per day, minutes per start, burner time per day, each for heating. One sentence says what is different. |
+| COMP-2 | A day can be chosen as the day of a change, such as a new heating curve: with a button in the details of a day, or for good with the option `change`. The card then compares up to 30 days before and after it, equally many on each side, without the day itself. |
+| COMP-3 | With an outdoor sensor, both average temperatures are shown. If they differ by more than 3 °C (5.4 °F), the card says that the weather alone may explain the difference. Without a sensor, it says that the weather matters too. |
+| COMP-4 | Incomplete days are left out, and the card says how many days are left on each side. |
 
 ### Likely causes
 
@@ -143,7 +143,7 @@ Rules: every rule is a pure function with its own tests, without AI and without 
 |---|---|
 | SAFE-1 | The card only reads. It calls no Home Assistant action and changes nothing in Home Assistant or the boiler. A test fails if the code contains such a call. |
 | SAFE-2 | Names and states are rendered as text, never as HTML. |
-| SAFE-3 | The card makes no requests to third parties and has no telemetry. It stores nothing in the browser. From 0.2 on, it may store the date of a change, but nothing about the boiler. |
+| SAFE-3 | The card makes no requests to third parties and has no telemetry. It stores nothing in the browser: a day chosen for a comparison is forgotten when the page is loaded again, unless it is in the configuration. |
 | SAFE-4 | It never judges whether a boiler is safe, and never hides or explains away a fault code. |
 
 ### Accessibility
@@ -238,6 +238,7 @@ No option is required with EMS-ESP.
 | `device` | string | detected | Boiler device, if there are several (SRC-2) |
 | `language` | string | from Home Assistant | Override the language |
 | `range` | number | `7` | Days in the chart at the start: `7` or `30` |
+| `change` | date | none | Day of a change, for example `2026-01-31`. The card compares the days before and after it (COMP-2) |
 | `entities.starts` | string | detected | Counter of all burner starts |
 | `entities.minutes` | string | detected | Counter of all burner minutes |
 | `entities.heating_starts`, `entities.heating_minutes` | string | detected | The same for heating only |
@@ -246,7 +247,7 @@ No option is required with EMS-ESP.
 | `entities.dhw_active` | string | detected | Hot water on or off |
 | `entities.power` | string | detected | Current burner power in % |
 | `entities.flow`, `entities.flow_target` | string | detected | Flow temperature and its target |
-| `entities.outdoor` | string | none | Outdoor temperature (0.2). Never detected, because the sensor of a boiler is often missing or in the sun |
+| `entities.outdoor` | string | none | Outdoor temperature, for the comparison. Never detected, because the sensor of a boiler is often missing or in the sun |
 | `entities.gas` | string | none | Gas meter (0.4) |
 | `thresholds.long_burn` | number | `10` | Minutes per start from which burns are long |
 | `thresholds.short_burn` | number | `5` | Minutes per start below which the card says short cycling |

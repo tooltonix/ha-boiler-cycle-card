@@ -5,6 +5,8 @@ import type { CalendarDay, Change } from '../model/types';
 export type CallWS = <T>(message: { type: string } & Record<string, unknown>) => Promise<T>;
 
 const HOUR = 3_600_000;
+/** The longest past that is shown. */
+const YEARS = 10 * 366 * 24 * HOUR;
 /** How far back single burns are shown. Home Assistant keeps the history for 10 days by default. */
 export const HISTORY_DAYS = 10;
 const OVERLAP = 60_000;
@@ -21,6 +23,13 @@ interface RawRow {
   start: number;
   change?: number | null;
   state?: number | null;
+  mean?: number | null;
+}
+
+/** The average of a day. */
+export interface Mean {
+  start: number;
+  mean: number;
 }
 
 /** Only `on` and `off` say something. All else means that the source had no data (SRC-8). */
@@ -48,6 +57,12 @@ export const readRows = (rows: unknown): Row[] =>
     .map(({ start, change, state }) => ({ start, change: finite(change), state: finite(state) }))
     .filter(({ start }) => Number.isFinite(start));
 
+const readMeans = (rows: unknown): Mean[] =>
+  list<RawRow>(rows).flatMap(({ start, mean }) => {
+    const value = finite(mean);
+    return value === null ? [] : [{ start, mean: value }];
+  });
+
 /** What was loaded so far. */
 export interface Loaded {
   /** Changes by entity. */
@@ -58,6 +73,10 @@ export interface Loaded {
   recent: Map<string, Row[]>;
   /** The beginnings of the hours that have data. */
   hours: number[];
+  hoursFrom: number;
+  outdoor: Mean[];
+  /** `days` and `outdoor` go back to the beginning. */
+  everything: boolean;
 }
 
 export interface Wanted {
@@ -66,12 +85,13 @@ export interface Wanted {
   counters: string[];
   /** The counter that says which hours have data. */
   reference: string | undefined;
+  outdoor?: string | undefined;
 }
 
 const iso = (at: number): string => new Date(at).toISOString();
 
 /** Adds rows. Those that begin at the same time replace the old ones. */
-function merge(old: Row[], more: Row[]): Row[] {
+function merge<T extends { start: number }>(old: T[], more: T[]): T[] {
   const first = more[0]?.start ?? Number.POSITIVE_INFINITY;
   return [...old.filter(({ start }) => start < first), ...more];
 }
@@ -84,6 +104,9 @@ export class Recorder {
     days: new Map(),
     recent: new Map(),
     hours: [],
+    hoursFrom: Number.POSITIVE_INFINITY,
+    outdoor: [],
+    everything: false,
   };
   private historyUntil: number | null = null;
   /** The day and the first day of the last request. Another one loads everything again. */
@@ -155,14 +178,13 @@ export class Recorder {
     const begin = first.start - 24 * HOUR;
     const recentFrom = fresh ? today.start - HOUR : this.recentFrom;
     const hoursFrom = fresh ? begin : (loaded.hours.at(-1) ?? begin);
-    const [past, recent, hours] = await Promise.all([
-      fresh ? ask(begin, 'day', counters) : null,
+    const [, recent, hours] = await Promise.all([
+      fresh ? this.loadDays(callWS, begin) : null,
       ask(recentFrom, '5minute', counters),
       reference ? ask(hoursFrom, 'hour', [reference]) : null,
     ]);
     let newest = recentFrom;
     for (const id of counters) {
-      if (past) loaded.days.set(id, readRows(past[id]));
       const rows = merge(fresh ? [] : (loaded.recent.get(id) ?? []), readRows(recent[id]));
       loaded.recent.set(id, rows);
       newest = Math.max(newest, rows.at(-1)?.start ?? newest);
@@ -172,8 +194,37 @@ export class Recorder {
       const from = more[0] ?? Number.POSITIVE_INFINITY;
       loaded.hours = [...(fresh ? [] : loaded.hours.filter((at) => at < from)), ...more];
     }
+    if (fresh) loaded.hoursFrom = first.start;
     this.recentFrom = newest;
     this.range = range;
+  }
+
+  /** One row for each day since then. */
+  private async loadDays(callWS: CallWS, start: number): Promise<void> {
+    const { counters, outdoor } = this.wanted;
+    const ask = (statistic_ids: string[], types: string[]) =>
+      callWS<Record<string, unknown>>({
+        type: 'recorder/statistics_during_period',
+        start_time: iso(start),
+        statistic_ids,
+        period: 'day',
+        types,
+      });
+    const [rows, means] = await Promise.all([
+      ask(counters, ['change', 'state']),
+      outdoor ? ask([outdoor], ['mean']) : null,
+    ]);
+    const { loaded } = this;
+    for (const id of counters) {
+      loaded.days.set(id, merge(loaded.days.get(id) ?? [], readRows(rows[id])));
+    }
+    if (means && outdoor) loaded.outdoor = merge(loaded.outdoor, readMeans(means[outdoor]));
+  }
+
+  /** Every day since the boiler was first recorded (PAST-4). Only when somebody asks for it. */
+  async loadEverything(callWS: CallWS, now: number): Promise<void> {
+    if (this.wanted.counters.length > 0) await this.loadDays(callWS, now - YEARS);
+    this.loaded.everything = true;
   }
 
   counter(id: string | undefined, state: string | undefined): Counter | undefined {

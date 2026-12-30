@@ -6,7 +6,7 @@ This page does not claim conformance. It says what was checked, how, and what wa
 
 ## Last check
 
-2026-12-30, version 0.1.0, in Chromium: on the demo with an invented boiler, and in Home Assistant 2026.12.4, there with the visual editor too.
+2026-12-30, version 0.2.0, in Chromium: on the demo with an invented boiler, and in Home Assistant 2026.12.4, there with the visual editor too.
 
 Found and fixed during this check:
 
@@ -30,7 +30,7 @@ Found and fixed during this check:
 
 - A tap picks the nearest burn, and previous and next buttons step through them (DAY-3, A11Y-2).
 - Each chart is one stop for Tab. Arrow keys, Home and End move within it (A11Y-23, A11Y-1).
-- The bars of 30 days are narrow too. The same way of choosing works there (PAST-6).
+- The bars of 30 days are narrow too, and so are twelve weeks or months. The same way of choosing works there (PAST-6).
 
 **Meaning by colour.** Heating, hot water, the rating and missing data must not rely on colour.
 
@@ -140,4 +140,4 @@ WCAG 2.2 no longer contains 4.1.1.
 - **Only Chromium.** Firefox and Safari were not checked.
 - **Visual editor, 1.4.3:** in the default dark theme, the labels inside the text fields of Home Assistant have a contrast of 4.34:1 instead of 4.5:1. This was measured with the sister project [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card), whose editor has the same fields. axe checks the editor in the light theme only, so that nothing has to be ignored.
 - **Themes, 1.4.3 and 1.4.11:** the card uses the colours of the theme. If they are too weak against each other, so is the card.
-- **Labels of a chart are left out** with large text and with 30 days. The step buttons and the table name every day.
+- **Labels of a chart are left out** with large text, with 30 days and with more than seven weeks, months or years. The step buttons and the table name every day.

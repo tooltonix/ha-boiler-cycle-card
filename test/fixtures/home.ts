@@ -6,6 +6,8 @@ import type { Use } from '../../src/model/types';
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAYS = 45;
+/** Not part of EMS-ESP, so it must be chosen by hand. */
+export const OUTDOOR = 'sensor.outdoor_temperature';
 
 export const DEVICE = 'boiler-device';
 /** Name in EMS-ESP → entity in this home. */
@@ -58,15 +60,15 @@ const TODAY: [number, number, boolean?][] = [
   [1290, 17],
 ];
 
-function createFires(now: number, timeZone: string): Fire[] {
+function createFires(now: number, count: number, timeZone: string): Fire[] {
   let seed = 7;
   const random = (): number => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  const days = lastDays(now, DAYS, timeZone);
+  const days = lastDays(now, count, timeZone);
   return days.flatMap(({ start: midnight }, index) => {
-    const back = DAYS - 1 - index;
+    const back = count - 1 - index;
     const fires: Fire[] = [];
     const add = (at: number, minutes: number, water = false, hidden = false): void => {
       const start = midnight + Math.round(at) * MINUTE;
@@ -141,15 +143,20 @@ export interface HomeOptions {
   fail?: (type: string) => boolean;
   /** How many boilers there are. */
   boilers?: number;
+  /** How many days ago the first burn was. */
+  days?: number;
+  /** Average temperature outside so many days ago. */
+  outdoor?: (back: number) => number;
 }
 
 export function createHome(options: HomeOptions): Home {
   const { now, timeZone = 'UTC', language = 'en', goneSince } = options;
   const { names = Object.keys(ENTITIES) as Name[], disabled = [], boilers = 1 } = options;
   const recordedSince = options.recordedSince ?? Number.NEGATIVE_INFINITY;
-  const fires = createFires(now, timeZone);
-  const days = lastDays(now, DAYS, timeZone);
-  const midnight = (back: number): number => days[DAYS - 1 - back]?.start ?? now;
+  const { days: length = DAYS, outdoor } = options;
+  const fires = createFires(now, length, timeZone);
+  const days = lastDays(now, length, timeZone);
+  const midnight = (back: number): number => days[length - 1 - back]?.start ?? now;
   /** A gap of some hours five days ago, and a day without anything 18 days ago. */
   const holes: Hole[] = [
     { start: midnight(18), end: midnight(17) },
@@ -286,6 +293,10 @@ export function createHome(options: HomeOptions): Home {
   const states: HomeAssistant['states'] = {};
   for (const name of names) if (!disabled.includes(name)) states[ENTITIES[name]] = state(name);
 
+  if (outdoor) {
+    states[OUTDOOR] = { state: String(outdoor(0)), attributes: { unit_of_measurement: '°C' } };
+  }
+
   const calls: Home['calls'] = [];
   const answer = (message: { type: string } & Record<string, unknown>): unknown => {
     calls.push(message);
@@ -303,7 +314,14 @@ export function createHome(options: HomeOptions): Home {
       case 'recorder/statistics_during_period': {
         if (options.noStatistics) return {};
         return Object.fromEntries(
-          (message.statistic_ids as string[]).flatMap((id) => {
+          (message.statistic_ids as string[]).flatMap((id): [string, object[]][] => {
+            if (id === OUTDOOR && outdoor) {
+              const means = days.map(({ start }, index) => ({
+                start,
+                mean: outdoor(length - 1 - index),
+              }));
+              return [[id, means.filter(({ start }) => start >= from)]];
+            }
             const name = names.find((one) => ENTITIES[one] === id);
             return name ? [[id, rows(name, String(message.period), from)]] : [];
           }),

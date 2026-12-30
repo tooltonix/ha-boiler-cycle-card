@@ -2,7 +2,7 @@
 import '../src/boiler-cycle-card';
 import './icons';
 import type { HomeAssistant } from '../src/ha/types';
-import { createHome, SCENES, type Scene } from '../test/fixtures/home';
+import { createHome, OUTDOOR, SCENES, type Scene } from '../test/fixtures/home';
 
 const params = new URLSearchParams(location.search);
 const language = params.get('lang') ?? 'en';
@@ -16,6 +16,9 @@ const { hass } = createHome({
   now,
   language,
   timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  days: 400,
+  // It gets colder, and every few days a bit warmer again.
+  outdoor: (back) => Math.round((5 + back / 12 + 2 * Math.sin(back)) * 10) / 10,
   ...SCENES[scene](now),
 });
 
@@ -24,7 +27,7 @@ const card = document.createElement('boiler-cycle-card') as HTMLElement & {
   preview: boolean;
   setConfig(config: unknown): void;
 };
-card.setConfig({ type: 'custom:boiler-cycle-card' });
+card.setConfig({ type: 'custom:boiler-cycle-card', entities: { outdoor: OUTDOOR } });
 card.hass = hass;
 card.preview = params.get('preview') === '1';
 const frame = document.getElementById('frame') as HTMLElement;

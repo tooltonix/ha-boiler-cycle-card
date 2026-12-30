@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoilerCycleCard } from '../../src/boiler-cycle-card';
 import type { HomeAssistant } from '../../src/ha/types';
-import { createHome, ENTITIES, type HomeOptions, SCENES } from '../fixtures/home';
+import { createHome, ENTITIES, type HomeOptions, OUTDOOR, SCENES } from '../fixtures/home';
 
 const NOW = Date.parse('2026-01-15T14:00:00Z');
 const MINUTE = 60_000;
@@ -34,9 +34,10 @@ async function mount(more: Partial<HomeOptions> = {}, config = {}, width = 900):
 }
 
 const root = (): ShadowRoot => card.shadowRoot as ShadowRoot;
-const all = <T extends Element = HTMLElement>(selector: string): T[] => [
-  ...root().querySelectorAll<T>(selector),
-];
+const all = <T extends Element = HTMLElement>(
+  selector: string,
+  within: ParentNode = root(),
+): T[] => [...within.querySelectorAll<T>(selector)];
 const one = <T extends Element = HTMLElement>(selector: string): T => {
   const [found] = all<T>(selector);
   if (!found) throw new Error(`No ${selector}`);
@@ -231,7 +232,7 @@ describe('last 24 hours', () => {
 
   it('SRC-4 is left out without an entity for the burner', async () => {
     await mount(SCENES.counters());
-    expect(all('h3').map((title) => clean(title.textContent))).toEqual(['Past days']);
+    expect(all('h3').map((title) => clean(title.textContent))).toEqual(['Past days', 'Compare']);
     expect(all('.now')).toHaveLength(0);
   });
 });
@@ -314,6 +315,141 @@ describe('past days', () => {
     await press('days', 'Home');
     await tap('range-7');
     expect(chosenDay()).toContain('Today');
+  });
+});
+
+describe('weeks, months and years', () => {
+  const bars = () => focus('days').getAttribute('aria-valuemax');
+
+  it('PAST-4 adds days up to weeks, months and years', async () => {
+    await mount();
+    await tap('range-week');
+    expect(focus('range-week').getAttribute('aria-pressed')).toBe('true');
+    // 45 days: from December 2 to January 15.
+    expect(bars()).toBe('7');
+    expect(status()).toMatch(/^Dec 2 to Jan 15: \d+ starts per day on average$/);
+    expect(chosenDay()).toMatch(/^Jan 11 to Jan 15 .*so far/);
+    expect(all('.details .timeline')).toHaveLength(0);
+    expect(all('.details tbody th').map((name) => clean(name.textContent))).toEqual([
+      'Starts',
+      'Starts per day',
+      'Burner time',
+      'Per start',
+    ]);
+    await tap('range-month');
+    expect(bars()).toBe('2');
+    await tap('day-previous');
+    expect(chosenDay()).toMatch(/^December 2025 .*data for 29 of 30 days/);
+    await tap('range-year');
+    expect(bars()).toBe('2');
+    expect(chosenDay()).toMatch(/^2026 /);
+  });
+
+  it('PAST-4 PERF-5 USE-5 waits for the old days without asking again and again', async () => {
+    await mount({ days: 80 });
+    const { callWS } = card.hass as HomeAssistant;
+    let answer = (): void => {};
+    const waiting = new Promise<void>((done) => {
+      answer = done;
+    });
+    let asked = 0;
+    let drawn = 0;
+    const update = card.requestUpdate.bind(card);
+    card.requestUpdate = (...what) => {
+      // Without an end, the browser would hang and never get to the answer.
+      if (++drawn > 100) throw new Error('It never ends');
+      update(...what);
+    };
+    card.hass = {
+      ...(card.hass as HomeAssistant),
+      callWS: async <T>(message: { type: string } & Record<string, unknown>) => {
+        asked++;
+        await waiting;
+        return callWS<T>(message);
+      },
+    };
+    await tap('range-week');
+    expect(textOf('.past, section:nth-of-type(2)')).toContain('Loading');
+    expect(asked).toBe(1);
+    expect(drawn).toBeLessThan(20);
+    answer();
+    await settle();
+    expect(focus('days').getAttribute('aria-valuemax')).toBe('12');
+  });
+
+  it('PAST-4 the week begins as set in the profile', async () => {
+    await mount();
+    card.hass = {
+      ...card.hass,
+      locale: { language: 'en', time_format: '24', first_weekday: 'monday' },
+    } as typeof card.hass;
+    await tap('range-week');
+    expect(chosenDay()).toMatch(/^Jan 12 to Jan 15 /);
+  });
+
+  it('PAST-4 PAST-5 has the averages as a table', async () => {
+    await mount();
+    await tap('range-week');
+    await tap('daysTable');
+    expect(textOf('.past caption')).toBe('Starts per day on average');
+    expect(all('.past > div:first-child tbody tr')).toHaveLength(7);
+  });
+
+  it('PAST-4 is not offered without counters', async () => {
+    await mount(SCENES.flame());
+    expect(all('[data-focus^="range-"]')).toHaveLength(2);
+    expect(all('h3').map((title) => clean(title.textContent))).not.toContain('Compare');
+  });
+});
+
+describe('comparison', () => {
+  const section = () => all('section').at(-1) as Element;
+  const words = () => clean(section().textContent);
+  const names = () => all('thead th', section()).map((name) => clean(name.textContent));
+
+  it('COMP-1 compares the last 7 or 30 days with those before', async () => {
+    await mount({ days: 80 });
+    expect(names()).toEqual(['Jan 1 to Jan 7', 'Jan 8 to Jan 14']);
+    expect(words()).toMatch(/\d+ starts? (fewer|more) per day, each .* (longer|shorter)\./);
+    await tap('compare-30');
+    expect(names()).toEqual(['Nov 16 to Dec 15', 'Dec 16 to Jan 14']);
+    expect(status()).toMatch(/per day/);
+  });
+
+  it('COMP-1 COMP-4 says when there are not enough days', async () => {
+    await mount({ recordedSince: NOW - 3 * 86_400_000 });
+    expect(words()).toContain('not enough days');
+  });
+
+  it('COMP-2 COMP-4 compares before and after a chosen day, without the day', async () => {
+    await mount();
+    expect(words()).toContain('You changed something?');
+    for (let n = 0; n < 4; n++) await tap('day-previous');
+    await tap('compare-day');
+    expect(names()).toEqual(['Jan 8 to Jan 10', 'Jan 12 to Jan 14']);
+    expect(focus('compare-change').getAttribute('aria-pressed')).toBe('true');
+    expect(textOf('[data-focus="compare-change"]')).toBe('Before and after Jan 11');
+    // January 10 has a gap.
+    expect(words()).toContain('Days with data 2 of 3 3 of 3');
+    expect(words()).not.toContain('You changed something?');
+  });
+
+  it('COMP-2 takes the day from the configuration, also an old one', async () => {
+    await mount({ days: 80 }, { change: '2025-11-10' });
+    expect(names()).toEqual(['Oct 28 to Nov 9', 'Nov 11 to Nov 23']);
+  });
+
+  it('COMP-3 shows the outdoor temperature, and warns if it differs a lot', async () => {
+    await mount({}, {});
+    expect(words()).toContain('Milder or colder weather');
+    document.body.replaceChildren();
+    await mount({ outdoor: (back) => (back > 7 ? 9 : 2) }, { entities: { outdoor: OUTDOOR } });
+    expect(words()).toContain('The weather was different.');
+    expect(words()).toContain('Outside 9 °C 2 °C');
+    document.body.replaceChildren();
+    await mount({ outdoor: () => 4 }, { entities: { outdoor: OUTDOOR } });
+    expect(words()).toContain('Outside 4 °C 4 °C');
+    expect(words()).not.toContain('weather');
   });
 });
 

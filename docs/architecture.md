@@ -1,6 +1,6 @@
 # Architecture
 
-Status: 2026-12-30, version 0.1.
+Status: 2026-12-30, version 0.2.
 
 ## Data flow
 
@@ -120,7 +120,8 @@ Home Assistant forms days in its own time zone. The card uses `hass.config.time_
 - Nothing is loaded before the card is visible (PERF-5).
 - History and statistics are loaded side by side. Each section shows its own state, so a slow history does not block the rating.
 - Afterwards, live states extend the last burn. History and statistics are asked for every 5 minutes while the card is visible, but only what is new. The last minute of the history is asked for again, because Home Assistant writes it with a delay.
-- The last 30 days are loaded at once, so another range needs no request.
+- The last 61 days are loaded at once: enough for 30 days and for the 30 days before them. Weeks, months, years and a change that is longer ago need all daily rows. They are loaded once, when somebody chooses them.
+- Weeks, months and years are added up from days (`model/periods.ts`), so they follow the same rules for gaps, and the first day of the week can be the one from the profile. Home Assistant would only offer weeks that begin on Monday.
 - If a request fails, the last data stay, with a message and their time.
 
 ## Tooling and packaging

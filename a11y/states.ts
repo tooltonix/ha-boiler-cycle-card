@@ -43,6 +43,19 @@ export const STATES = {
       await press(card, 'range-30');
     },
   },
+  weeks: { run: (card) => press(card, 'range-week') },
+  'months as a table': {
+    run: async (card) => {
+      await press(card, 'daysTable');
+      await press(card, 'range-month');
+    },
+  },
+  'before and after a day': {
+    run: async (card) => {
+      await press(card, 'day-previous', 4);
+      await press(card, 'compare-day');
+    },
+  },
   'long title': {
     run: (card) =>
       change(card, (element) =>

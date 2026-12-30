@@ -29,8 +29,8 @@ Analysis of the current state only: what EMS-ESP reports and what Home Assistant
 
 ## 0.2 – Is it getting better?
 
-- [ ] Weeks, months and years (PAST-4)
-- [ ] Compare two periods, before and after a change (COMP)
+- [x] Weeks, months and years (PAST-4)
+- [x] Compare two periods, before and after a change (COMP)
 
 ## 0.3 – Why?
 
@@ -42,7 +42,7 @@ Analysis of the current state only: what EMS-ESP reports and what Home Assistant
 
 ## Default catalog
 
-- [ ] First release, checked with `hacs/action` without exceptions
+- [x] First release, checked with `hacs/action` without exceptions
 - [ ] Apply for the default catalog
 
 ## Later

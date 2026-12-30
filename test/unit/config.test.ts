@@ -21,6 +21,7 @@ describe('configuration', () => {
       device: 'abc',
       language: 'de',
       range: 30 as const,
+      change: '2026-01-11',
       entities: { starts: 'sensor.a', burner: 'binary_sensor.b' },
       thresholds: { long_burn: 12, short_burn: 4.5, short_pause: 8 },
     };
@@ -52,6 +53,16 @@ describe('configuration', () => {
     [{ thresholds: { short_burn: 10 } }, 'thresholds.short_burn'],
   ])('explains what is wrong with %j', (config, text) => {
     expect(() => parseConfig(config)).toThrow(text);
+  });
+
+  it('COMP-2 understands a date however YAML delivers it', () => {
+    const read = (change: unknown) => parseConfig({ change }).change;
+    expect(read(new Date('2026-01-11T00:00:00Z'))).toBe('2026-01-11');
+    expect(read('2026-01-11T00:00:00.000Z')).toBe('2026-01-11');
+    expect(read('')).toBeUndefined();
+    for (const wrong of ['11.1.2026', '2026-02-30', 'soon', 5, new Date(Number.NaN)]) {
+      expect(() => read(wrong)).toThrow('change');
+    }
   });
 
   it('I18N-1 explains it in the language of the card', () => {

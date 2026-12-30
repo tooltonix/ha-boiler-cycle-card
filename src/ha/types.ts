@@ -22,6 +22,6 @@ export interface HomeAssistant {
   entities?: unknown;
   config?: { time_zone?: string };
   language?: string;
-  locale?: { language: string; time_format?: string };
+  locale?: { language: string; time_format?: string; first_weekday?: string };
   callWS<T>(message: { type: string } & Record<string, unknown>): Promise<T>;
 }

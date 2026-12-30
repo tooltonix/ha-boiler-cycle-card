@@ -8,8 +8,8 @@ import { withChosen } from './sources/manual';
 import { Recorder } from './sources/recorder';
 import { type Boiler, isEnough, type Role } from './sources/source';
 
-/** The longest range of the card. All ranges come from the same data, so choosing one is instant. */
-export const LOADED_DAYS = 30;
+/** Enough to compare 30 days with the 30 days before. Weeks and longer are loaded when needed. */
+export const LOADED_DAYS = 61;
 const PAUSE = 5 * 60_000;
 
 export interface Choice {
@@ -35,6 +35,8 @@ export class Loader {
   private triedAt = Number.NEGATIVE_INFINITY;
   private today = '';
   private busy = false;
+  /** Whether all days since the boiler was first recorded are wanted. */
+  everything = false;
 
   constructor(private readonly changed: () => void) {}
 
@@ -51,18 +53,23 @@ export class Loader {
     // After midnight, the old numbers would belong to the wrong day.
     const newDay = !this.failed && this.today !== '' && this.today !== days.at(-1)?.date;
     // A failed search waits like any other failed request.
-    if (this.busy || !(due || newDay || (!looked && !this.failed))) return;
+    const more = this.everything && !this.recorder.loaded.everything;
+    if (this.busy || !(due || newDay || ((!looked || more) && !this.failed))) return;
+    const current = looked && !due && !newDay;
     this.busy = true;
     try {
       if (!looked) await this.look(hass);
-      this.triedAt = now;
-      await this.load(hass, now, days);
+      await this.load(hass, now, days, current);
     } catch {
       this.triedAt = now;
       this.failed = true;
     } finally {
       this.busy = false;
       this.changed();
+    }
+    // Somebody wanted all days while the last ones were on their way.
+    if (this.everything && !this.recorder.loaded.everything && !this.failed) {
+      await this.refresh(hass, now, timeZone);
     }
   }
 
@@ -74,15 +81,28 @@ export class Loader {
   }
 
   /** History and statistics side by side. Each part appears as soon as it is there. */
-  private async load(hass: HomeAssistant, now: number, days: CalendarDay[]): Promise<void> {
+  private async load(
+    hass: HomeAssistant,
+    now: number,
+    days: CalendarDay[],
+    /** The last days are here already, only the old ones are missing. */
+    current: boolean,
+  ): Promise<void> {
     const { recorder } = this;
     const callWS = hass.callWS.bind(hass);
-    const parts = [recorder.loadHistory(callWS, now), recorder.loadStatistics(callWS, days)];
+    if (!current) this.triedAt = now;
+    const parts = current
+      ? []
+      : [recorder.loadHistory(callWS, now), recorder.loadStatistics(callWS, days)];
+    if (this.everything && !recorder.loaded.everything) {
+      parts.push(recorder.loadEverything(callWS, now));
+    }
     const results = await Promise.allSettled(parts.map((part) => part.then(() => this.changed())));
     // Meanwhile somebody has chosen another boiler.
     if (recorder !== this.recorder) return;
     this.failed = results.some(({ status }) => status === 'rejected');
-    if (this.failed) return;
+    if (this.failed) this.triedAt = now;
+    if (this.failed || current) return;
     this.loadedAt = now;
     this.today = days.at(-1)?.date ?? '';
   }

@@ -2,6 +2,7 @@
 import { css, html, nothing, svg, type TemplateResult } from 'lit';
 import { formatLength, formatMinutes, type Texts } from './i18n';
 import { perStart } from './model/days';
+import type { Period } from './model/periods';
 import { rateDay } from './model/rating';
 import type { Amounts, Day, Thresholds } from './model/types';
 import { hatch, renderSlider } from './shared/chart';
@@ -12,6 +13,7 @@ const STARTS = 110;
 const MINUTES = 100;
 const GAP = 20;
 const LABELS = 24;
+const HALF_DAY = 43_200_000;
 
 /** The next round number that is not smaller. */
 export function roundUp(value: number): number {
@@ -22,9 +24,19 @@ export function roundUp(value: number): number {
   }
 }
 
+/** A day, or a week, a month or a year. */
+export type Item = Day | Period;
+export const isPeriod = (item: Item): item is Period => 'unit' in item;
+
+/** Of a longer time, the average per day: only that can be compared with a running one (PAST-4). */
+const startsOf = (item: Item): Amounts => (isPeriod(item) ? item.perDay : item.starts);
+/** An average has no digits that nobody can see. */
+const rounded = (item: Item, value: number): number =>
+  isPeriod(item) && value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
+
 export interface DaysOptions {
   i18n: Texts;
-  days: Day[];
+  days: Item[];
   limits: Thresholds;
   chosen: number;
   /** How much larger than usual the text is (A11Y-13). */
@@ -46,8 +58,8 @@ export function renderDaysChart(options: DaysOptions): TemplateResult {
   const { t, number } = i18n;
   const scope = scopeOf(days);
   const count = days.length;
-  const total = ({ starts }: Day): number => starts.all ?? starts.heating ?? 0;
-  const shown = (day: Day): number | null =>
+  const total = (item: Item): number => startsOf(item).all ?? startsOf(item).heating ?? 0;
+  const shown = (day: Item): number | null =>
     rateDay(day, limits).level === null ? null : perStart(day, scope);
   const most = roundUp(Math.max(10, ...days.map(total)));
   const longest = roundUp(Math.max(limits.long_burn * 1.5, ...days.map((day) => shown(day) ?? 0)));
@@ -84,13 +96,14 @@ export function renderDaysChart(options: DaysOptions): TemplateResult {
   };
 
   const marks = days.map((day, index) => {
-    if (day.starts.all === null && day.starts.heating === null) {
+    const amounts = startsOf(day);
+    if (amounts.all === null && amounts.heating === null) {
       const x = `${(index + 0.5) * slot}%`;
       return svg`<text x=${x} y=${starts(0) - 4} text-anchor="middle">–</text>
         <text x=${x} y=${minutes(0) - 4} text-anchor="middle">–</text>`;
     }
-    const first = starts(day.starts[scope] ?? 0);
-    const water = scope === 'heating' ? (day.starts.dhw ?? 0) : 0;
+    const first = starts(amounts[scope] ?? 0);
+    const water = scope === 'heating' ? (amounts.dhw ?? 0) : 0;
     const height = starts(0) - starts(water);
     const value = shown(day);
     return svg`
@@ -105,31 +118,38 @@ export function renderDaysChart(options: DaysOptions): TemplateResult {
       ${value === null ? nothing : bar(index, minutes(value), minutes(0), 'heating')}`;
   });
 
-  // Every day of a week, otherwise the first, the last and one a week.
+  const [some] = days;
+  const unit = some && isPeriod(some) ? some.unit : 'day';
+  // All names if there is room for them. Otherwise the first, the last and some between them.
+  const all = count <= 7;
+  const step = all ? 1 : unit === 'day' ? 7 : 3;
+  const formats: Record<typeof unit, Intl.DateTimeFormatOptions> = {
+    day: all ? { weekday: 'short' } : { day: 'numeric', month: 'numeric' },
+    week: { day: 'numeric', month: 'numeric' },
+    month: { month: 'short' },
+    year: { year: 'numeric' },
+  };
   const names = days.map((day, index) => {
-    const week = count <= 7;
     const last = count - 1 - index;
-    const between = index > 0 && last > 0;
-    if (between && scale > 1.2 && !(week && index * 2 === count - 1)) return nothing;
-    if (between && !week && (last % 7 > 0 || index < 5)) return nothing;
-    const anchor = week ? 'middle' : index === 0 ? 'start' : last === 0 ? 'end' : 'middle';
+    if (index > 0 && last > 0) {
+      if (scale > 1.2 ? !(all && index * 2 === count - 1) : last % step > 0) return nothing;
+      if (index < step * 0.7) return nothing;
+    }
+    const anchor = all ? 'middle' : index === 0 ? 'start' : last === 0 ? 'end' : 'middle';
     const x = anchor === 'start' ? 0 : anchor === 'end' ? 100 : (index + 0.5) * slot;
     // Noon, because midnight can be the day before in another time zone.
-    const noon = (day.start + day.end) / 2;
-    const text = i18n.date(
-      noon,
-      week ? { weekday: 'short' } : { day: 'numeric', month: 'numeric' },
-    );
+    const text = i18n.date(day.start + HALF_DAY, formats[unit]);
     return svg`<text x="${x}%" y=${HEIGHT - 6 * scale} text-anchor=${anchor}>${text}</text>`;
   });
 
+  const perDay = t(unit === 'day' ? 'starts_per_day' : 'per_day_average');
   const title = scope === 'heating' ? 'minutes_per_start' : 'minutes_per_start_all';
   return html`<div class="legend">
       <span><i class="heating"></i>${t(scope)}</span>
       ${scope === 'heating' ? html`<span><i class="dhw"></i>${t('dhw')}</span>` : nothing}
     </div>
     <div class="days" style="grid-template-columns:${28 * scale}px minmax(0, 1fr)">
-      <span class="name" aria-hidden="true">${t('starts_per_day')}</span>
+      <span class="name" aria-hidden="true">${perDay}</span>
       <span class="name" style="top:${SECOND - TOP}px" aria-hidden="true">${t(title)}</span>
       <svg class="scale" height=${HEIGHT} aria-hidden="true">
         ${labels([0, most / 2, most], starts)}
@@ -138,7 +158,7 @@ export function renderDaysChart(options: DaysOptions): TemplateResult {
       ${renderSlider({
         name: 'plot',
         id: 'days',
-        label: `${t('starts_per_day')}, ${t(title)}`,
+        label: `${perDay}, ${t(title)}`,
         height: HEIGHT,
         index: chosen,
         count,
@@ -162,18 +182,27 @@ export function renderDaysChart(options: DaysOptions): TemplateResult {
 }
 
 /** The same data as a table, the newest day first (PAST-5). */
-export function renderDaysTable(i18n: Texts, days: Day[], limits: Thresholds): TemplateResult {
+export function renderDaysTable(
+  i18n: Texts,
+  days: Item[],
+  limits: Thresholds,
+  name: (item: Item) => string,
+): TemplateResult {
   const { t, number } = i18n;
   const scope = scopeOf(days);
   const both = scope === 'heating';
-  const cell = (value: number | null) => html`<td>${value === null ? '–' : number(value)}</td>`;
+  const periods = days.some(isPeriod);
+  const cell = (item: Item, use: keyof Amounts) => {
+    const value = startsOf(item)[use];
+    return html`<td>${value === null ? '–' : number(rounded(item, value))}</td>`;
+  };
   return html`<table>
-    <caption class="sr">
-      ${t('past_days')}
+    <caption class=${periods ? '' : 'sr'}>
+      ${t(periods ? 'per_day_average' : 'past_days')}
     </caption>
     <thead>
       <tr>
-        <th scope="col">${t('day')}</th>
+        ${periods ? html`<td></td>` : html`<th scope="col">${t('day')}</th>`}
         <th scope="col">${both ? t('heating') : t('starts')}</th>
         ${both ? html`<th scope="col">${t('dhw')}</th>` : nothing}
         <th scope="col">${t('per_start')}</th>
@@ -182,12 +211,9 @@ export function renderDaysTable(i18n: Texts, days: Day[], limits: Thresholds): T
     <tbody>
       ${[...days].reverse().map((day) => {
         const value = rateDay(day, limits).level === null ? null : perStart(day, scope);
-        const noon = (day.start + day.end) / 2;
         return html`<tr>
-          <th scope="row">
-            ${i18n.date(noon, { weekday: 'short', day: 'numeric', month: 'numeric' })}
-          </th>
-          ${cell(day.starts[scope])} ${both ? cell(day.starts.dhw) : nothing}
+          <th scope="row">${name(day)}</th>
+          ${cell(day, scope)} ${both ? cell(day, 'dhw') : nothing}
           <td>
             ${value === null ? '–' : t('minutes_value', { value: formatMinutes(i18n, value) })}
           </td>
@@ -198,7 +224,7 @@ export function renderDaysTable(i18n: Texts, days: Day[], limits: Thresholds): T
 }
 
 /** The numbers of one day, for heating and hot water (PAST-3). */
-export function renderDayNumbers(i18n: Texts, day: Day): TemplateResult {
+export function renderDayNumbers(i18n: Texts, day: Item): TemplateResult {
   const { t, number } = i18n;
   const uses: (keyof Amounts)[] = day.starts.heating === null ? ['all'] : ['heating', 'dhw'];
   const row = (name: string, value: (use: keyof Amounts) => string | null) => html`<tr>
@@ -217,6 +243,14 @@ export function renderDayNumbers(i18n: Texts, day: Day): TemplateResult {
         const value = day.starts[use];
         return value === null ? null : number(value);
       })}
+      ${
+        isPeriod(day)
+          ? row(t('starts_per_day'), (use) => {
+              const value = day.perDay[use];
+              return value === null ? null : number(rounded(day, value));
+            })
+          : nothing
+      }
       ${row(t('burner_time'), (use) => {
         const value = day.minutes[use];
         return value === null ? null : formatLength(i18n, value);
