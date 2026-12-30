@@ -78,7 +78,7 @@ describe('weeks, months and years', () => {
 });
 
 describe('comparison', () => {
-  const none = new Map<string, number>();
+  const none = { outdoor: new Map<string, number>() };
 
   it('COMP-1 compares the last days with as many before, without today', () => {
     const result = compareLast(daysWith([99, 10, 20, 30, 40, 5]), 2, none);
@@ -110,7 +110,9 @@ describe('comparison', () => {
   it('COMP-3 warns only if the weather differs a lot', () => {
     const days = daysWith([10, 10, 10, 10, 0]);
     const warm = (...values: number[]) =>
-      compareLast(days, 2, new Map(values.map((value, index) => [days[index]?.date ?? '', value])));
+      compareLast(days, 2, {
+        outdoor: new Map(values.map((value, index) => [days[index]?.date ?? '', value])),
+      });
     const differs = (unit: string, ...values: number[]) => {
       const result = warm(...values);
       return result && weatherDiffers(result, unit);

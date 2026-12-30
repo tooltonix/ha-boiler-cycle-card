@@ -30,6 +30,7 @@ import { firstWeekday, lastDays } from './model/calendar';
 import { type Cause, findCauses } from './model/causes';
 import { type Comparison, compareAround, compareLast, MAX_DAYS } from './model/compare';
 import { missedStarts } from './model/days';
+import { gasOf } from './model/gas';
 import { periodsOf, UNITS, type Unit } from './model/periods';
 import { findPhases } from './model/phases';
 import { headline, type Rating, rateDay } from './model/rating';
@@ -764,7 +765,7 @@ export class BoilerCycleCard extends LitElement {
         notes.filter((note) => note !== null).join(', '),
       ],
     })}
-    ${empty ? nothing : renderDayNumbers(i18n, day)}
+    ${empty ? nothing : renderDayNumbers(i18n, day, this.gasIn(day), this.unitOf('gas'))}
     ${record && !period && this.hasHistory(day) ? this.dayHistory(day, record) : nothing}
     ${
       period || day.today || !hasCounter(this.loader.boiler?.entities ?? {})
@@ -801,15 +802,30 @@ export class BoilerCycleCard extends LitElement {
     this.changed();
   }
 
+  private weather(days: Day[]) {
+    return {
+      outdoor: readOutdoor(this.loader.recorder, days),
+      unit: this.unitOf('outdoor'),
+    };
+  }
+
+  private gasIn(item: Item) {
+    const days = isPeriod(item)
+      ? (this.everyDay ?? []).filter(({ start }) => start >= item.start && start < item.end)
+      : [item];
+    const { outdoor, unit } = this.weather(days);
+    return gasOf(days, outdoor, unit);
+  }
+
   private comparison(): Comparison | null {
-    const { days, compared, change, loader } = this;
+    const { days, compared, change } = this;
     if (!days) return null;
     if (compared === 'change' && change) {
       const all = this.everyDay ?? days;
-      return compareAround(all, change, readOutdoor(loader.recorder, all));
+      return compareAround(all, change, this.weather(all));
     }
     const length = compared === 'change' ? 7 : compared;
-    return compareLast(days, length, readOutdoor(loader.recorder, days));
+    return compareLast(days, length, this.weather(days));
   }
 
   private compare() {
@@ -846,6 +862,7 @@ export class BoilerCycleCard extends LitElement {
               comparison,
               name: ({ first, last }) => this.spanName(first, last),
               unit: this.unitOf('outdoor'),
+              gasUnit: this.unitOf('gas'),
             })
           : html`<p>${t('compare_nothing')}</p>`
       }
@@ -940,11 +957,13 @@ export class BoilerCycleCard extends LitElement {
   private helpText() {
     const { t, number } = this.i18n;
     const { short_burn, long_burn } = this.limits;
+    const entities = this.loader.boiler?.entities;
     return html`<div class="help" id="help">
       <p>${t('help_cycling')}</p>
       <p>${t('help_phase')}</p>
       <p>${t('help_limits', { short: number(short_burn), long: number(long_burn) })}</p>
       <p>${t('help_dhw')}</p>
+      ${entities?.gas && entities.outdoor ? html`<p>${t('help_gas')}</p>` : nothing}
     </div>`;
   }
 

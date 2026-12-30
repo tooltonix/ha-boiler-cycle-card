@@ -15,6 +15,7 @@ const NAMES: Record<Role, string[]> = {
   flow: ['curflowtemp'],
   flow_target: ['selflowtemp'],
   outdoor: [],
+  gas: [],
 };
 
 const roles = new Map(

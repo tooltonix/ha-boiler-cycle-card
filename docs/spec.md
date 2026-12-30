@@ -1,6 +1,6 @@
 # Specification
 
-Status: 2026-12-30, approved. Versions 0.1 to 0.3 are built. The [sketch](sketch.md) was the plan for its look. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come later. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
+Status: 2026-12-30, approved. Versions 0.1 to 0.4 are built. The [sketch](sketch.md) was the plan for its look. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come later. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
 
 ## 1. Problem
 
@@ -133,8 +133,8 @@ Rules: every rule is a pure function with its own tests, without AI. The tempera
 
 | ID | Requirement |
 |---|---|
-| GAS-1 | **0.4.** With a gas meter under `entities.gas`, days and periods show the gas used, in the unit of the meter. |
-| GAS-2 | **0.4.** With an outdoor sensor too, gas per degree day makes days with different weather comparable. The formula is explained in the card. |
+| GAS-1 | With a gas meter under `entities.gas`, days, weeks, months, years and the comparison show the gas used, in the unit of the meter. It counts heating and hot water together, and the card says so. |
+| GAS-2 | With an outdoor sensor too, gas per degree day makes days with different weather comparable. Degree days are G20/15, as usual in Germany: 20 °C minus the average temperature outside, on days below 15 °C. For several days, the card divides the sums. The comparison says how much more or less gas per degree day was used, but calls less than 3 % the same. The formula is explained in the card. |
 | GAS-3 | The energy that EMS-ESP reports for a gas boiler is never shown as consumption. EMS-ESP calculates it from the burner power and a rated power that the user enters. For one boiler we compared, it was about a quarter above the gas meter, day after day. |
 
 ### Safety and privacy
@@ -248,7 +248,7 @@ No option is required with EMS-ESP.
 | `entities.power` | string | detected | Current burner power in % |
 | `entities.flow`, `entities.flow_target` | string | detected | Flow temperature and its target |
 | `entities.outdoor` | string | none | Outdoor temperature, for the comparison and the likely causes. Never detected, because the sensor of a boiler is often missing or in the sun |
-| `entities.gas` | string | none | Gas meter (0.4) |
+| `entities.gas` | string | none | Gas meter with long-term statistics. Never detected (GAS-3) |
 | `thresholds.long_burn` | number | `10` | Minutes per start from which burns are long |
 | `thresholds.short_burn` | number | `5` | Minutes per start below which the card says short cycling |
 | `thresholds.short_pause` | number | `10` | Minutes below which a pause belongs to a cycling phase |

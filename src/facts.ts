@@ -29,7 +29,9 @@ export const hasCounter = ({ starts, heating_starts }: Entities): boolean =>
 
 export const wantedOf = (entities: Entities) => ({
   states: [entities.burner, entities.dhw_active].filter((id) => id !== undefined),
-  counters: COUNTERS.map((role) => entities[role]).filter((id) => id !== undefined),
+  counters: [...COUNTERS, 'gas' as const]
+    .map((role) => entities[role])
+    .filter((id) => id !== undefined),
   reference: referenceOf(entities),
   outdoor: entities.outdoor,
   details: Object.fromEntries(
@@ -102,6 +104,7 @@ export function readDays(
     now,
     starts: counters('starts', 'heating_starts', 'dhw_starts'),
     minutes: counters('minutes', 'heating_minutes', 'dhw_minutes'),
+    gas: recorder.counter(entities.gas, entities.gas && states[entities.gas]?.state),
     hours: recorder.loaded.hours,
     hoursFrom: recorder.loaded.hoursFrom,
   });
@@ -141,7 +144,7 @@ export const readOutdoor = ({ loaded }: Recorder, days: CalendarDay[]): Map<stri
 export function withoutStatistics(entities: Entities, recorder: Recorder): Role[] {
   if (!recorder.statisticsLoaded) return [];
   const { days, recent, outdoor } = recorder.loaded;
-  const missing = COUNTERS.filter((role) => {
+  const missing: Role[] = [...COUNTERS, 'gas' as const].filter((role) => {
     const id = entities[role];
     return id && !days.get(id)?.length && !recent.get(id)?.length;
   });

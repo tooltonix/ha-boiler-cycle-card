@@ -46,8 +46,7 @@ describe('configuration', () => {
     [{ title: 5 }, 'title'],
     [{ range: 14 }, 'range'],
     [{ entities: { starts: 5 } }, 'entities.starts'],
-    // Belongs to a later version.
-    [{ entities: { gas: 'sensor.gas' } }, 'entities.gas'],
+    [{ entities: { oil: 'sensor.oil' } }, 'entities.oil'],
     [{ thresholds: { long_burn: 0 } }, 'thresholds.long_burn'],
     [{ thresholds: { short_pause: 'long' } }, 'thresholds.short_pause'],
     [{ thresholds: { short_burn: 10 } }, 'thresholds.short_burn'],

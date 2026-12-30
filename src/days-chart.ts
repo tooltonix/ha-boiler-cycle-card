@@ -1,7 +1,9 @@
 /** Starts per day, and below them the minutes per start (PAST-1, PAST-2, PAST-5, PAST-6). */
 import { css, html, nothing, svg, type TemplateResult } from 'lit';
+import { formatGas } from './comparison';
 import { formatLength, formatMinutes, type Texts } from './i18n';
 import { perStart } from './model/days';
+import type { GasUse } from './model/gas';
 import type { Period } from './model/periods';
 import { rateDay } from './model/rating';
 import type { Amounts, Day, Thresholds } from './model/types';
@@ -223,14 +225,29 @@ export function renderDaysTable(
   </table>`;
 }
 
-/** The numbers of one day, for heating and hot water (PAST-3). */
-export function renderDayNumbers(i18n: Texts, day: Item): TemplateResult {
+/**
+ * The numbers of one day, for heating and hot water (PAST-3). Gas has a table of its own, because
+ * the meter does not know what the gas was for (GAS-1).
+ */
+export function renderDayNumbers(
+  i18n: Texts,
+  day: Item,
+  gas: GasUse | null,
+  gasUnit: string | undefined,
+): TemplateResult {
   const { t, number } = i18n;
   const uses: (keyof Amounts)[] = day.starts.heating === null ? ['all'] : ['heating', 'dhw'];
   const row = (name: string, value: (use: keyof Amounts) => string | null) => html`<tr>
     <th scope="row">${name}</th>
     ${uses.map((use) => html`<td>${value(use) ?? '–'}</td>`)}
   </tr>`;
+  const gasRow = (name: string, value: number | null | undefined) =>
+    typeof value === 'number'
+      ? html`<tr>
+          <th scope="row">${name}</th>
+          <td>${formatGas(i18n, value, gasUnit)}</td>
+        </tr>`
+      : nothing;
   return html`<table>
     <thead>
       <tr>
@@ -260,7 +277,24 @@ export function renderDayNumbers(i18n: Texts, day: Item): TemplateResult {
         return value === null ? null : t('minutes_value', { value: formatMinutes(i18n, value) });
       })}
     </tbody>
-  </table>`;
+    </table>
+    ${
+      gas === null
+        ? nothing
+        : html`<table>
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">${uses.map((use) => t(use)).join(' + ')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${gasRow(t('gas'), gas.total)}
+              ${isPeriod(day) ? gasRow(t('gas_per_day'), gas.perDay) : nothing}
+              ${gasRow(t('gas_per_degree_day'), gas.perDegreeDay)}
+            </tbody>
+          </table>`
+    }`;
 }
 
 export const daysStyles = css`

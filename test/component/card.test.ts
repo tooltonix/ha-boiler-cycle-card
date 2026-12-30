@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoilerCycleCard } from '../../src/boiler-cycle-card';
 import type { HomeAssistant } from '../../src/ha/types';
-import { createHome, ENTITIES, type HomeOptions, OUTDOOR, SCENES } from '../fixtures/home';
+import { createHome, ENTITIES, GAS, type HomeOptions, OUTDOOR, SCENES } from '../fixtures/home';
 
 const NOW = Date.parse('2026-01-15T14:00:00Z');
 const MINUTE = 60_000;
@@ -485,6 +485,42 @@ describe('comparison', () => {
     await mount({ outdoor: () => 4 }, { entities: { outdoor: OUTDOOR } });
     expect(words()).toContain('Outside 4 °C 4 °C');
     expect(words()).not.toContain('weather');
+  });
+});
+
+describe('gas', () => {
+  const both = { entities: { gas: GAS, outdoor: OUTDOOR } };
+  const cell = (name: string, within: string): string =>
+    clean(
+      all(`${within} tr`).find((row) => clean(row.querySelector('th')?.textContent) === name)
+        ?.textContent,
+    );
+
+  it('GAS-1 shows the gas of a day and of a month', async () => {
+    await mount({ gas: true }, { entities: { gas: GAS } });
+    // 175 minutes of flame today.
+    expect(cell('Gas', '.details')).toBe('Gas 3.5 m³');
+    await tap('range-month');
+    await tap('day-previous');
+    expect(cell('Gas', '.details')).toMatch(/^Gas \d+(\.\d)? m³$/);
+    expect(cell('Gas per day', '.details')).toMatch(/ m³$/);
+    expect(cell('Gas per degree day', '.details')).toBe('');
+    await tap('help');
+    expect(textOf('.help')).not.toContain('Degree days');
+  });
+
+  it('GAS-2 compares gas per degree day and explains it', async () => {
+    await mount({ gas: true, outdoor: (back) => (back > 7 ? 5 : -5) }, both);
+    const section = 'section:last-of-type';
+    expect(cell('Gas per degree day', section)).toMatch(/0\.\d+ m³ 0\.\d+ m³$/);
+    expect(textOf(section)).toMatch(/\d+ % less gas per degree day\./);
+    await tap('help');
+    expect(textOf('.help')).toContain('20 °C minus the average outside');
+  });
+
+  it('GAS-3 shows no gas without a meter', async () => {
+    await mount();
+    expect(root().textContent).not.toMatch(/\bgas\b/i);
   });
 });
 

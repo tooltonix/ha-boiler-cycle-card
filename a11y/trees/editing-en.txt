@@ -96,6 +96,17 @@ table
       text "Per start"
     cell "8.7 min"
       text "8.7 min"
+table
+  rowgroup
+    row
+      cell
+      columnheader "Heating and hot water"
+        text "Heating and hot water"
+  row
+    rowheader "Gas"
+      text "Gas"
+    cell "3.5 m³"
+      text "3.5 m³"
 paragraph
   text "Half of the burns for heating lasted 4 min or less."
 heading "Compare" [level=3]
@@ -105,6 +116,9 @@ group "Compare"
 paragraph
   strong
     text "13 starts fewer per day, each 5.4 minutes longer."
+paragraph
+  strong
+    text "About as much gas per degree day."
 table
   rowgroup
     row
@@ -134,6 +148,20 @@ table
       text "4 h 58 min"
     cell "5 h 12 min"
       text "5 h 12 min"
+  row
+    rowheader "Gas per day"
+      text "Gas per day"
+    cell "5.95 m³"
+      text "5.95 m³"
+    cell "6.25 m³"
+      text "6.25 m³"
+  row
+    rowheader "Gas per degree day"
+      text "Gas per degree day"
+    cell "0.43 m³"
+      text "0.43 m³"
+    cell "0.44 m³"
+      text "0.44 m³"
   row
     rowheader "Outside"
       text "Outside"
@@ -201,3 +229,7 @@ DescriptionList
     text "Outdoor temperature"
   definition
     text "sensor.outdoor_temperature"
+  term
+    text "Gas meter"
+  definition
+    text "sensor.gas_meter"

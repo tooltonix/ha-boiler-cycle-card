@@ -66,6 +66,7 @@ export interface DayInput {
   now: number;
   starts: Counters;
   minutes: Counters;
+  gas?: Counter | undefined;
   /** The beginnings of all hours for which a counter of starts has data. */
   hours: number[];
   /** Since when `hours` says anything. Of older days, only the total is known. */
@@ -104,9 +105,15 @@ export function daysFromCounters(input: DayInput): Day[] {
       complement({ all: all(day, index), heating: heating(day, index), dhw: dhw(day, index) });
   };
   const [startsOf, minutesOf] = [reader(starts), reader(minutes)];
+  const gasOf = reader(input.gas ? { all: input.gas } : {});
   return days.map((day, index) => {
     const today = inside(day, now);
-    const result = { starts: startsOf(day, index), minutes: minutesOf(day, index) };
+    const { all: gas } = gasOf(day, index);
+    const result = {
+      starts: startsOf(day, index),
+      minutes: minutesOf(day, index),
+      ...(gas === null ? {} : { gas }),
+    };
     const some = Object.values(result.starts).some((value) => value !== null);
     // The first day of a record may have begun at any time.
     if (day.start < hoursFrom)

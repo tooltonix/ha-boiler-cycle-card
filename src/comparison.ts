@@ -7,6 +7,23 @@ import { type Comparison, type Side, weatherDiffers } from './model/compare';
 const SAME_STARTS = 0.5;
 const SAME_MINUTES = 0.5;
 
+/** Below this share, hot water and rounding explain a difference in gas. */
+const SAME_GAS = 0.03;
+
+/** Null: no gas meter or no outdoor sensor (GAS-2). */
+function describeGas({ t, number }: Texts, { before, after }: Comparison): string | null {
+  const [old, now] = [before.gas?.perDegreeDay, after.gas?.perDegreeDay];
+  if (!old || !now) return null;
+  const share = now / old - 1;
+  if (Math.abs(share) < SAME_GAS) return t('gas_same');
+  const percent = `${number(Math.round(Math.abs(share) * 100))} %`;
+  return t(share < 0 ? 'gas_less' : 'gas_more', { percent });
+}
+
+/** Small amounts need more digits. */
+export const formatGas = ({ number }: Texts, value: number, unit: string | undefined): string =>
+  `${number(value, value < 10 ? 2 : 1)}${unit ? ` ${unit}` : ''}`;
+
 /** For example "8 starts fewer per day, each 3.1 minutes longer". */
 export function describeComparison(i18n: Texts, { before, after }: Comparison): string {
   const { t, plural } = i18n;
@@ -34,8 +51,9 @@ export function renderComparison(options: {
   name: (side: Side) => string;
   /** Of the outdoor temperature. */
   unit: string | undefined;
+  gasUnit: string | undefined;
 }): TemplateResult {
-  const { i18n, comparison, name, unit } = options;
+  const { i18n, comparison, name, unit, gasUnit } = options;
   const { t, number } = i18n;
   const { before, after, length, scope } = comparison;
   const row = (title: string, value: (side: Side) => string | null) => html`<tr>
@@ -44,7 +62,16 @@ export function renderComparison(options: {
     <td>${value(after) ?? '–'}</td>
   </tr>`;
   const outdoor = before.outdoor !== null && after.outdoor !== null;
+  const gasRow = (title: string, use: 'perDay' | 'perDegreeDay') =>
+    before.gas?.[use] || after.gas?.[use]
+      ? row(title, ({ gas }) => {
+          const value = gas?.[use] ?? null;
+          return value === null ? null : formatGas(i18n, value, gasUnit);
+        })
+      : nothing;
+  const gas = describeGas(i18n, comparison);
   return html`<p><strong>${describeComparison(i18n, comparison)}</strong></p>
+    ${gas === null ? nothing : html`<p><strong>${gas}</strong></p>`}
     ${
       outdoor && !weatherDiffers(comparison, unit)
         ? nothing
@@ -69,6 +96,8 @@ export function renderComparison(options: {
         ${row(t('burner_per_day'), ({ burnerPerDay }) =>
           burnerPerDay === null ? null : formatLength(i18n, burnerPerDay),
         )}
+        ${gasRow(t('gas_per_day'), 'perDay')}
+        ${gasRow(t('gas_per_degree_day'), 'perDegreeDay')}
         ${
           outdoor
             ? row(t('outdoor'), (side) => `${number(side.outdoor ?? 0, 1)} ${unit ?? '°C'}`)
@@ -79,5 +108,5 @@ export function renderComparison(options: {
         )}
       </tbody>
     </table>
-    ${scope === 'heating' ? html`<p class="muted">${t('compare_heating')}</p>` : nothing}`;
+    ${scope === 'heating' ? html`<p class="muted">${t(before.gas || after.gas ? 'compare_heating_gas' : 'compare_heating')}</p>` : nothing}`;
 }
