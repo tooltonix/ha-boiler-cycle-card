@@ -9,7 +9,7 @@ Each version is usable on its own.
 - [x] Specification, decisions, architecture
 - [x] Specification approved (2026-12-30)
 - [x] [Sketch](sketch.md) of the card, at 320 px and on a desktop, light and dark
-- [ ] Sketch approved
+- [x] Sketch approved (2026-12-30)
 
 ## 0.1 – Does my boiler short-cycle?
 

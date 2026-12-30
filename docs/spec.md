@@ -192,7 +192,7 @@ These are our own rules. Where Home Assistant has a guideline, the rule links to
 | USE-6 | The chosen range and day are visible without opening anything, and one control leads back to today. |
 | USE-7 | Texts are short: a button label has at most 30 characters without inserted names and numbers, a sentence at most 20 words. Both languages. |
 | USE-8 | The layout does not jump: new live values, loading, selecting a day or changing the range never move the control that was just used. |
-| USE-9 | Every term that not everyone knows, such as short cycling, is explained in one or two sentences, one tap away. |
+| USE-9 | Every term that not everyone knows, such as short cycling or cycling phase, is explained in one or two sentences, one tap away. |
 
 ### Themes
 
