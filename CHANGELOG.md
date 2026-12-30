@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0](https://github.com/tooltonix/ha-boiler-cycle-card/compare/v0.3.0...v0.4.0) (2026-12-30)
+
+With a gas meter, the card shows the gas for each day, week, month and year. With an outdoor sensor too, it shows gas per degree day, so that cold and mild weeks can be compared.
+
+
+### Features
+
+* show gas and gas per degree day ([#12](https://github.com/tooltonix/ha-boiler-cycle-card/issues/12)) ([0c2403b](https://github.com/tooltonix/ha-boiler-cycle-card/commit/0c2403b26d9fe396cc8c63aa2f70cd1826b559bd))
+
 ## [0.3.0](https://github.com/tooltonix/ha-boiler-cycle-card/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 Why does it short-cycle? For each cycling phase, the card now says what the data show: hot water just before, more heat than the radiators take, mild weather, or a fixed waiting time. It also says what you can check.
