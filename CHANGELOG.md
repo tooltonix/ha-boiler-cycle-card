@@ -2,6 +2,8 @@
 
 ## [0.4.0](https://github.com/tooltonix/ha-boiler-cycle-card/compare/v0.3.0...v0.4.0) (2026-12-30)
 
+With a gas meter, the card shows the gas for each day, week, month and year. With an outdoor sensor too, it shows gas per degree day, so that cold and mild weeks can be compared.
+
 
 ### Features
 
