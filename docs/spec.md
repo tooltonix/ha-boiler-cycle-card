@@ -1,6 +1,6 @@
 # Specification
 
-Status: 2026-12-30, approved. **Nothing is built yet.** The [sketch](sketch.md) shows what 0.1 will look like. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come after 0.1. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
+Status: 2026-12-30, approved. **The calculations exist, the card does not yet.** The [sketch](sketch.md) shows what 0.1 will look like. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come after 0.1. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
 
 ## 1. Problem
 

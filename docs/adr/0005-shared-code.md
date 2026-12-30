@@ -1,6 +1,6 @@
 # 5. Shared code is copied, also for the third card
 
-**Status:** proposed, 2026-12-30
+**Status:** accepted, 2026-12-30
 
 **Context.** Texts, focus handling, panels and styles are the same in both sister projects, which copy them ([decision there](https://github.com/tooltonix/ha-wifi-tree-card/blob/main/docs/adr/0005-shared-code.md)). That decision says that the question comes up again with a third card. This is the third card.
 

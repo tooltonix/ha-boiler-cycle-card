@@ -1,6 +1,6 @@
 # 2. The MQTT entities of EMS-ESP as the first source
 
-**Status:** proposed, 2026-12-30
+**Status:** accepted, 2026-12-30
 
 **Context.** What exists, checked on 2026-12-30:
 
