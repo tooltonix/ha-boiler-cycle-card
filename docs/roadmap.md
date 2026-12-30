@@ -7,8 +7,9 @@ Each version is usable on its own.
 - [x] Compared with similar projects
 - [x] Checked with one real boiler that the counters and the history fit together
 - [x] Specification, decisions, architecture
-- [ ] Specification approved
-- [ ] Sketch of the card, at 320 px and on a desktop, light and dark
+- [x] Specification approved (2026-12-30)
+- [x] [Sketch](sketch.md) of the card, at 320 px and on a desktop, light and dark
+- [ ] Sketch approved
 
 ## 0.1 – Does my boiler short-cycle?
 
