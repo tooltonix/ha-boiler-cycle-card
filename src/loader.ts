@@ -2,7 +2,8 @@
 import { wantedOf } from './facts';
 import type { HomeAssistant, RegistryEntry } from './ha/types';
 import { lastDays } from './model/calendar';
-import type { CalendarDay } from './model/types';
+import type { CalendarDay, Phase } from './model/types';
+import { Details } from './sources/details';
 import { findBoilers } from './sources/ems-esp';
 import { withChosen } from './sources/manual';
 import { Recorder } from './sources/recorder';
@@ -23,6 +24,7 @@ export class Loader {
   /** How many boilers there are to choose from. */
   count = 0;
   recorder = new Recorder({ states: [], counters: [], reference: undefined });
+  details = new Details({});
   /** The last request failed. */
   failed = false;
   /** When all data were loaded for the last time. */
@@ -107,6 +109,16 @@ export class Loader {
     this.today = days.at(-1)?.date ?? '';
   }
 
+  /** Loads what helps to explain these phases, each only once (CAUSE). */
+  async explain(hass: HomeAssistant, phases: Phase[], now: number): Promise<void> {
+    const { details } = this;
+    const missing = phases.filter((phase) => details.isMissing(phase, now));
+    if (missing.length === 0) return;
+    const callWS = hass.callWS.bind(hass);
+    await Promise.all(missing.map((phase) => details.load(callWS, phase, now)));
+    this.changed();
+  }
+
   private resolve(boilers: Boiler[]): void {
     this.boilers = boilers;
     const { device, entities } = this.choice;
@@ -121,6 +133,7 @@ export class Loader {
     if (text === this.wanted) return;
     this.wanted = text;
     this.recorder = new Recorder(wanted);
+    this.details = new Details(wanted.details);
     this.failed = false;
     this.loadedAt = null;
     this.today = '';

@@ -19,8 +19,12 @@ async function settle(): Promise<void> {
 const frames = () =>
   new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
 
-async function mount(more: Partial<HomeOptions> = {}, config = {}, width = 900): Promise<void> {
-  const home = createHome({ now: NOW, ...more });
+async function mount(
+  more: Partial<HomeOptions> = {},
+  config = {},
+  width = 900,
+  home = createHome({ now: NOW, ...more }),
+): Promise<void> {
   calls = home.calls;
   card = document.createElement('boiler-cycle-card') as BoilerCycleCard;
   card.setConfig(config);
@@ -178,9 +182,40 @@ describe('last 24 hours', () => {
   it('DAY-2 marks cycling phases and names them, the newest first', async () => {
     await mount();
     expect(all('.timeline .phase')).toHaveLength(1);
-    expect(all('section:first-of-type .phases li').map((item) => clean(item.textContent))).toEqual([
-      '09:40 to 11:56: 13 short burns, about 3.3 minutes each',
-    ]);
+    expect(
+      all('section:first-of-type .phases li span').map((item) => clean(item.textContent)),
+    ).toEqual(['09:40 to 11:56: 13 short burns, about 3.3 minutes each']);
+  });
+
+  it('CAUSE-1 CAUSE-3 names a likely cause for a phase and what to check', async () => {
+    await mount({ outdoor: () => 12 }, { entities: { outdoor: OUTDOOR } });
+    const first = 'section:first-of-type';
+    expect(textOf(`${first} .phases p`)).toMatch(
+      /^Flow at its target in 13 of 13 burns, at 43 % power\. Mild outside: 12 °C\. All pauses about \d minutes\.$/,
+    );
+    expect(textOf(`${first} .causes`)).toMatch(
+      /^Likely causes The boiler makes more heat than the radiators take\. Are enough of them open\?/,
+    );
+    // The history of the burner, and once what was measured in the phase.
+    expect(calls.filter(({ type }) => type.startsWith('history'))).toHaveLength(2);
+  });
+
+  it('CAUSE-1 says so if the data show no cause', async () => {
+    await mount({ names: ['burnstarts', 'burngas', 'tapwateractive'] });
+    for (let n = 0; n < 4; n++) await tap('day-previous');
+    expect(textOf('.details .phases')).toContain('The data show no cause.');
+  });
+
+  it('CAUSE-1 USE-5 shows the phases without a cause if the request fails', async () => {
+    const home = createHome({ now: NOW });
+    const { callWS } = home.hass;
+    home.hass.callWS = async <T>(message: { type: string } & Record<string, unknown>) => {
+      if (String(message.entity_ids).includes(ENTITIES.curflowtemp)) throw new Error('no');
+      return callWS<T>(message);
+    };
+    await mount({}, {}, 900, home);
+    expect(all('section:first-of-type .phases li')).toHaveLength(1);
+    expect(all('.phases p')).toHaveLength(0);
   });
 
   it('DAY-3 A11Y-1 A11Y-23 steps through the burns with buttons and arrow keys', async () => {

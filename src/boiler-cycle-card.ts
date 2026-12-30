@@ -27,12 +27,13 @@ import { formatMinutes, type Key, localizer, type Texts, writeMinutes } from './
 import { LOADED_DAYS, Loader } from './loader';
 import { cutRecord, medianLength, viewRecord } from './model/burns';
 import { firstWeekday, lastDays } from './model/calendar';
+import { type Cause, findCauses } from './model/causes';
 import { type Comparison, compareAround, compareLast, MAX_DAYS } from './model/compare';
 import { missedStarts } from './model/days';
 import { periodsOf, UNITS, type Unit } from './model/periods';
 import { findPhases } from './model/phases';
 import { headline, type Rating, rateDay } from './model/rating';
-import type { BurnRecord, Day, Span } from './model/types';
+import type { BurnRecord, Day, Phase, Span } from './model/types';
 import { Announcer } from './shared/announcer';
 import { baseStyles } from './shared/base-styles';
 import { chartStyles } from './shared/chart';
@@ -43,6 +44,7 @@ import { cardStyles } from './styles';
 import {
   clockTime,
   describeBurn,
+  describeCauses,
   describePhase,
   renderBurnsTable,
   renderTimeline,
@@ -98,6 +100,8 @@ export class BoilerCycleCard extends LitElement {
   /** What is compared: the last days, or the days around a change. */
   private compared: Range | 'change' = 7;
   private change: string | null = null;
+  /** The phases whose causes are shown. */
+  private explained: Phase[] = [];
   private help = false;
   private burnsTable = false;
   private daysTable = false;
@@ -229,6 +233,7 @@ export class BoilerCycleCard extends LitElement {
     const { hass, loader } = this;
     if (!hass) return;
     this.focusKeeper.remember();
+    this.explained = [];
     this.i18n = localizer(this.config.language ?? hass.locale?.language ?? hass.language ?? 'en', {
       timeFormat: hass.locale?.time_format,
       timeZone: this.timeZone,
@@ -278,6 +283,9 @@ export class BoilerCycleCard extends LitElement {
     // Observing it again and again does no harm: the same element counts once.
     if (probe && this.isConnected) this.sizes.observe(probe);
     this.focusKeeper.restore();
+    if (this.hass && this.visible) {
+      void this.loader.explain(this.hass, this.explained.splice(0), this.now);
+    }
   }
 
   private goneText(since: number | null): string {
@@ -374,8 +382,8 @@ export class BoilerCycleCard extends LitElement {
     const entity: HassEntity | undefined = id ? this.hass?.states[id] : undefined;
     const value = readNumber(entity?.state);
     if (value === null) return null;
-    const unit = entity?.attributes?.unit_of_measurement;
-    return `${this.i18n.number(value, 1)}${typeof unit === 'string' ? ` ${unit}` : ''}`;
+    const unit = this.unitOf(role);
+    return `${this.i18n.number(value, 1)}${unit ? ` ${unit}` : ''}`;
   }
 
   private nowPart(now: Now) {
@@ -545,17 +553,7 @@ export class BoilerCycleCard extends LitElement {
       ${head}
       <p class="muted">${summary}</p>
       ${this.burnsTable ? renderBurnsTable(i18n, record, midnight, t('last_24')) : chart()}
-      ${
-        phases.length === 0
-          ? nothing
-          : html`<ul class="phases">
-              ${[...phases].reverse().map(
-                (phase) => html`<li>
-                  ${icon('mdi:alert-circle')}<span>${describePhase(i18n, phase, midnight)}</span>
-                </li>`,
-              )}
-            </ul>`
-      }
+      ${this.phaseList(phases, midnight)}
       ${burns.length === 0 ? nothing : html`<div class="actions">${this.tableButton('burnsTable')}</div>`}
     </section>`;
   }
@@ -819,8 +817,6 @@ export class BoilerCycleCard extends LitElement {
     const { t } = i18n;
     if (!this.days || !hasCounter(this.loader.boiler?.entities ?? {})) return nothing;
     const comparison = this.comparison();
-    const outdoor = this.loader.boiler?.entities.outdoor;
-    const unit = outdoor ? this.hass?.states[outdoor]?.attributes?.unit_of_measurement : undefined;
     const day =
       change === null
         ? ''
@@ -849,7 +845,7 @@ export class BoilerCycleCard extends LitElement {
               i18n,
               comparison,
               name: ({ first, last }) => this.spanName(first, last),
-              unit: typeof unit === 'string' ? unit : undefined,
+              unit: this.unitOf('outdoor'),
             })
           : html`<p>${t('compare_nothing')}</p>`
       }
@@ -893,17 +889,52 @@ export class BoilerCycleCard extends LitElement {
               choice: null,
             })}`
     }
-    ${
-      phases.length === 0
-        ? nothing
-        : html`<ul class="phases">
-            ${[...phases].reverse().map(
-              (phase) => html`<li>
-                ${icon('mdi:alert-circle')}<span>${describePhase(i18n, phase, day.start)}</span>
-              </li>`,
-            )}
-          </ul>`
-    }`;
+    ${this.phaseList(phases, day.start)}`;
+  }
+
+  /** The newest phase first, each with its likely cause (DAY-2, CAUSE-1). */
+  private phaseList(phases: Phase[], midnight: number) {
+    const { i18n, record } = this;
+    const { t } = i18n;
+    if (phases.length === 0 || !record) return nothing;
+    const { details } = this.loader;
+    const unit = (role: Role, usual: string) => this.unitOf(role) ?? usual;
+    const units = { power: unit('power', '%'), outdoor: unit('outdoor', '°C') };
+    const steps = new Set<Cause['kind']>();
+    const causeOf = (phase: Phase): string | null => {
+      this.explained.push(phase);
+      const samples = details.of(phase);
+      if (!samples) return details.hasFailed(phase) ? null : t('cause_searching');
+      const causes = findCauses(phase, record, samples, this.unitOf('flow') ?? units.outdoor);
+      for (const { kind } of causes) steps.add(kind);
+      return causes.length === 0 ? t('cause_none') : describeCauses(i18n, causes, units);
+    };
+    return html`<ul class="phases">
+        ${[...phases].reverse().map((phase) => {
+          const cause = causeOf(phase);
+          return html`<li>
+            ${icon('mdi:alert-circle')}
+            <div>
+              <span>${describePhase(i18n, phase, midnight)}</span>
+              ${cause === null ? nothing : html`<p class="muted">${cause}</p>`}
+            </div>
+          </li>`;
+        })}
+      </ul>
+      ${
+        steps.size === 0
+          ? nothing
+          : html`<div class="causes">
+              <h4>${t('causes')}</h4>
+              ${[...steps].map((kind) => html`<p>${t(`step_${kind}`)}</p>`)}
+            </div>`
+      }`;
+  }
+
+  private unitOf(role: Role): string | undefined {
+    const id = this.loader.boiler?.entities[role];
+    const unit = id ? this.hass?.states[id]?.attributes?.unit_of_measurement : undefined;
+    return typeof unit === 'string' ? unit : undefined;
   }
 
   private helpText() {

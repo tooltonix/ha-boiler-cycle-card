@@ -241,6 +241,31 @@ export function createHome(options: HomeOptions): Home {
     );
   };
 
+  /** One value a minute: short burns reach the target, long ones do not. */
+  const measured = (id: string, from: number, to: number) => {
+    const values: [number, number][] = [];
+    for (let at = from; at <= Math.min(to, end); at += MINUTE) {
+      const fire = fires.find((one) => one.start <= at && at < one.end);
+      const age = fire ? (at - fire.start) / MINUTE : 0;
+      const short = fire && fire.end - fire.start < 5 * MINUTE;
+      values.push([
+        at,
+        id === ENTITIES.selflowtemp
+          ? 55
+          : id === ENTITIES.curburnpow
+            ? fire
+              ? 43
+              : 0
+            : id === OUTDOOR
+              ? (outdoor?.(Math.round((now - at) / (24 * HOUR))) ?? 0)
+              : fire
+                ? 45 + age * (short ? 5 : 0.4)
+                : 45,
+      ]);
+    }
+    return values.map(([at, value]) => ({ s: String(value), lu: at / 1000 }));
+  };
+
   const burning = fires.find((fire) => !fire.hidden && fire.start <= now && now < fire.end);
   const state = (name: Name): HassEntity => {
     const changed = (events: [number, string][]): string =>
@@ -308,7 +333,10 @@ export function createHome(options: HomeOptions): Home {
       case 'history/history_during_period': {
         const to = Date.parse(String(message.end_time));
         return Object.fromEntries(
-          (message.entity_ids as string[]).map((id) => [id, history(id, from, to)]),
+          (message.entity_ids as string[]).map((id) => [
+            id,
+            id.startsWith('binary_sensor') ? history(id, from, to) : measured(id, from, to),
+          ]),
         );
       }
       case 'recorder/statistics_during_period': {

@@ -199,6 +199,20 @@ export const cardStyles = css`
     gap: 8px;
     padding: 4px 0;
   }
+  .phases p {
+    margin: 0;
+  }
+  .causes {
+    margin: 8px 0 12px;
+  }
+  .causes h4 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 600;
+  }
+  .causes p {
+    margin: 0 0 4px;
+  }
   .phases span::first-letter {
     text-transform: uppercase;
   }

@@ -1,6 +1,6 @@
 # Specification
 
-Status: 2026-12-30, approved. Versions 0.1 and 0.2 are built. The [sketch](sketch.md) was the plan for its look. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come later. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
+Status: 2026-12-30, approved. Versions 0.1 to 0.3 are built. The [sketch](sketch.md) was the plan for its look. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come later. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
 
 ## 1. Problem
 
@@ -123,11 +123,11 @@ A gas boiler that starts its burner dozens of times a day, for a few minutes eac
 
 | ID | Requirement |
 |---|---|
-| CAUSE-1 | **0.3.** For a cycling phase, the card names a likely cause and a next step, but only if the data support it. Otherwise it says that the cause is not visible. |
-| CAUSE-2 | **0.3.** Causes that can be recognised: the flow temperature runs above its target although the burner is at its lowest power; it is mild outside; the phase follows directly after hot water; the burner restarts as soon as a fixed waiting time is over. |
-| CAUSE-3 | **0.3.** A next step says what to look for, and never tells anyone to open the boiler or to change a setting for heating engineers. |
+| CAUSE-1 | Below each cycling phase, the card says in a few words what was seen in it. Below the list, it explains each likely cause once and says what to check. It names only what the recorded data support; otherwise it says that the data show no cause. The most likely cause comes first. |
+| CAUSE-2 | Four causes can be recognised. (1) Hot water ended at most 15 minutes before the phase. (2) In at least three of four burns, the flow temperature came within 1 °C of its target, although each burn lasted only minutes: the boiler makes more heat than the radiators take. The card adds the power of the burner. (3) The outdoor sensor showed 10 °C or more. (4) All pauses have the same length, give or take a minute, which is typical of a fixed waiting time. |
+| CAUSE-3 | A next step says what to look for, and never tells anyone to open the boiler or to change a setting for heating engineers. |
 
-Rules: every rule is a pure function with its own tests, without AI and without a network request.
+Rules: every rule is a pure function with its own tests, without AI. The temperatures and the power come from the history of Home Assistant, and only for the phases that are shown. The limits were checked with the history of one real boiler: it stopped between 0.6 °C below and 0.8 °C above its target, so a rule that waits for the flow to be clearly above the target would never have been true.
 
 ### Gas
 
@@ -247,7 +247,7 @@ No option is required with EMS-ESP.
 | `entities.dhw_active` | string | detected | Hot water on or off |
 | `entities.power` | string | detected | Current burner power in % |
 | `entities.flow`, `entities.flow_target` | string | detected | Flow temperature and its target |
-| `entities.outdoor` | string | none | Outdoor temperature, for the comparison. Never detected, because the sensor of a boiler is often missing or in the sun |
+| `entities.outdoor` | string | none | Outdoor temperature, for the comparison and the likely causes. Never detected, because the sensor of a boiler is often missing or in the sun |
 | `entities.gas` | string | none | Gas meter (0.4) |
 | `thresholds.long_burn` | number | `10` | Minutes per start from which burns are long |
 | `thresholds.short_burn` | number | `5` | Minutes per start below which the card says short cycling |

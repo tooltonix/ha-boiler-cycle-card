@@ -4,6 +4,7 @@ import { readBurns } from './model/burns';
 import { lastDays } from './model/calendar';
 import { type Counter, type Counters, daysFromBurns, daysFromCounters } from './model/days';
 import type { Amounts, BurnRecord, CalendarDay, Change, Day, Use } from './model/types';
+import { DETAILS, type DetailIds } from './sources/details';
 import { HISTORY_DAYS, type Recorder, readOn } from './sources/recorder';
 import type { Boiler, Role } from './sources/source';
 
@@ -31,6 +32,9 @@ export const wantedOf = (entities: Entities) => ({
   counters: COUNTERS.map((role) => entities[role]).filter((id) => id !== undefined),
   reference: referenceOf(entities),
   outdoor: entities.outdoor,
+  details: Object.fromEntries(
+    DETAILS.flatMap((role) => (entities[role] ? [[role, entities[role]]] : [])),
+  ) as DetailIds,
 });
 
 const timeOf = (iso: string | undefined): number | null => {

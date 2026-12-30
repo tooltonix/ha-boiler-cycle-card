@@ -12,7 +12,7 @@ It is for everyone with a gas boiler that is connected to Home Assistant through
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/desktop-dark.png">
-  <img src="docs/images/desktop-light.png" width="860" alt="The card, wide: the rating Rather short burns with 19 starts for heating of 8.4 minutes each, what the boiler does now, a timeline of the last 24 hours with a cycling phase, two charts with starts and minutes per start of seven days, and a table with the numbers of today.">
+  <img src="docs/images/desktop-light.png" width="860" alt="The card, wide: the rating Rather short burns with 19 starts for heating of 8.4 minutes each, what the boiler does now, a timeline of the last 24 hours with a cycling phase, two charts with starts and minutes per start of seven days, a table with the numbers of today, and a comparison of the last seven days with the seven before.">
 </picture>
 
 ## Why
@@ -26,6 +26,7 @@ A boiler that starts dozens of times a day for a few minutes each time wears out
 - **The last 24 hours** as a timeline of single burns. It names the cycling phases: many short burns in a row.
 - **The last 7 or 30 days:** starts per day and minutes per start. Choose a day to see its numbers and its timeline.
 - **Weeks, months and years:** the average per day, as far back as Home Assistant has recorded your boiler.
+- **Likely causes:** for each cycling phase, what the data show and what you can check.
 - **Compare:** the last 7 or 30 days with those before, or the days before and after you changed something.
 - **Heating and hot water apart**, because short burns for hot water are normal.
 - Both charts **as a table**.
@@ -99,7 +100,7 @@ No option is required. You can also set them in the visual editor.
 | `title` | "Boiler" (translated) | Card title |
 | `range` | `7` | Days in the chart at the start: `7` or `30` |
 | `change` | none | Day on which you changed something, for example `2026-01-31`. The card compares the days before and after it |
-| `entities.outdoor` | none | Outdoor temperature with long-term statistics. The comparison then says if the weather was different |
+| `entities.outdoor` | none | Outdoor temperature with long-term statistics. The comparison then says if the weather was different, and mild weather is named as a likely cause |
 | `device` | found automatically | Boiler, only needed if there are several |
 | `thresholds.long_burn` | `10` | Minutes per start from which burns are long |
 | `thresholds.short_burn` | `5` | Minutes per start below which the card says short cycling |

@@ -34,7 +34,7 @@ Analysis of the current state only: what EMS-ESP reports and what Home Assistant
 
 ## 0.3 – Why?
 
-- [ ] Likely causes and next steps (CAUSE)
+- [x] Likely causes and next steps (CAUSE)
 
 ## 0.4 – What does it cost?
 
