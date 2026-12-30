@@ -1,6 +1,6 @@
 # Specification
 
-Status: 2026-12-30. **Nothing is built yet.** The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come after 0.1. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
+Status: 2026-12-30, approved. **Nothing is built yet.** The [sketch](sketch.md) shows what 0.1 will look like. The order of the work is in the [roadmap](roadmap.md); requirements marked with a version come after 0.1. Requirement IDs are stable, and tests refer to them. The IDs A11Y-*, USE-*, THEME-* and I18N-* mean the same as in the sister projects [ha-wifi-tree-card](https://github.com/tooltonix/ha-wifi-tree-card) and [ha-zigbee-tree-card](https://github.com/tooltonix/ha-zigbee-tree-card).
 
 ## 1. Problem
 
@@ -80,6 +80,7 @@ A gas boiler that starts its burner dozens of times a day, for a few minutes eac
 | RATE-3 | Days with fewer than 5 starts for heating are not rated, because a few starts say nothing. |
 | RATE-4 | Hot water alone is never rated as short cycling. If the counters cannot tell heating from hot water, the rating covers both and says so. |
 | RATE-5 | The card says that the limits are rules of thumb. The wording states likelihood, never certainty, and never a promise to save gas. |
+| RATE-6 | If the history of a day has cycling phases, their number stands next to the rating of that day. A few long burns raise the average, so a day can count as "long burns" and still have cycling phases. |
 
 ### Now
 
@@ -93,8 +94,8 @@ A gas boiler that starts its burner dozens of times a day, for a few minutes eac
 
 | ID | Requirement |
 |---|---|
-| DAY-1 | A timeline shows each burn of the last 24 hours as a bar with its real length and position. Heating and hot water have separate lanes. |
-| DAY-2 | Cycling phases are marked on the timeline and listed below it as text, for example "13:10 to 15:40: 9 short burns, about 3 minutes each". |
+| DAY-1 | A timeline shows each burn of the last 24 hours as a bar with its real length and position. Heating and hot water have separate lanes. If the timeline is narrower than 560 px, it is split into two rows of 12 hours, because a burn of 3 minutes would otherwise be thinner than a pixel. |
+| DAY-2 | Cycling phases are marked on the timeline and listed below it as text, for example "13:10 to 15:40: 9 short burns, about 3 minutes each". The newest comes first, and a phase that began yesterday says so. |
 | DAY-3 | Tapping or focusing a burn shows start, length, the pause before it and what it was for. Very narrow bars can be reached too: a tap picks the nearest burn, and previous and next buttons step through them. |
 | DAY-4 | Times without data are drawn differently from times without a burn. |
 
@@ -191,7 +192,7 @@ These are our own rules. Where Home Assistant has a guideline, the rule links to
 | USE-6 | The chosen range and day are visible without opening anything, and one control leads back to today. |
 | USE-7 | Texts are short: a button label has at most 30 characters without inserted names and numbers, a sentence at most 20 words. Both languages. |
 | USE-8 | The layout does not jump: new live values, loading, selecting a day or changing the range never move the control that was just used. |
-| USE-9 | Every term that not everyone knows, such as short cycling, is explained in one or two sentences, one tap away. |
+| USE-9 | Every term that not everyone knows, such as short cycling or cycling phase, is explained in one or two sentences, one tap away. |
 
 ### Themes
 
