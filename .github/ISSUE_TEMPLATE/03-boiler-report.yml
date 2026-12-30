@@ -1,0 +1,68 @@
+name: Boiler report
+description: Tell us whether the card can work with your boiler.
+labels: ["boiler report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do **not** post entity names that contain a person's name, tokens, addresses, serial numbers or screenshots of your own home. Heating data shows when people are at home. Replace names with placeholders such as `Room 1`.
+  - type: input
+    id: boiler
+    attributes:
+      label: Boiler model
+      placeholder: "Junkers Cerapur"
+    validations:
+      required: true
+  - type: input
+    id: emsesp
+    attributes:
+      label: EMS-ESP version
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.3"
+    validations:
+      required: true
+  - type: checkboxes
+    id: entities
+    attributes:
+      label: Which of these entities does your boiler have?
+      options:
+        - label: burnstarts
+          required: false
+        - label: burnworkmin
+          required: false
+        - label: burngas
+          required: false
+        - label: heatstarts
+          required: false
+        - label: dhw starts
+          required: false
+        - label: heatworkmin
+          required: false
+        - label: dhw workm
+          required: false
+        - label: curburnpow
+          required: false
+        - label: curflowtemp
+          required: false
+        - label: rettemp
+          required: false
+        - label: nrgtotal
+          required: false
+  - type: textarea
+    id: unusual
+    attributes:
+      label: Anything unusual?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed personal data from this report.
+          required: true
+        - label: I searched the existing issues.
+          required: true
