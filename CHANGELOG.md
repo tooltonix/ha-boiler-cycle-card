@@ -2,6 +2,8 @@
 
 ## [0.2.0](https://github.com/tooltonix/ha-boiler-cycle-card/compare/v0.1.0...v0.2.0) (2026-12-30)
 
+Is it getting better? The chart now also shows weeks, months and years. A new section compares the last days with those before, or the days before and after you changed something.
+
 
 ### Features
 
