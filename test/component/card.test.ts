@@ -474,6 +474,19 @@ describe('comparison', () => {
     expect(names()).toEqual(['Oct 28 to Nov 9', 'Nov 11 to Nov 23']);
   });
 
+  it('COMP-2 USE-5 does not say that days are missing while they are loading', async () => {
+    const home = createHome({ now: NOW, days: 80 });
+    const { callWS } = home.hass;
+    home.hass.callWS = async <T>(message: { type: string } & Record<string, unknown>) => {
+      // Only the request for all days asks so far back.
+      if (String(message.start_time) < '2020') await new Promise(() => {});
+      return callWS<T>(message);
+    };
+    await mount({}, { change: '2025-11-10' }, 900, home);
+    expect(words()).toContain('Loading');
+    expect(words()).not.toContain('not enough days');
+  });
+
   it('COMP-3 shows the outdoor temperature, and warns if it differs a lot', async () => {
     await mount({}, {});
     expect(words()).toContain('Milder or colder weather');

@@ -114,6 +114,8 @@ export class BoilerCycleCard extends LitElement {
   private days: Day[] | null = null;
   /** Since the boiler was first recorded. Only if something shows it. */
   private everyDay: Day[] | null = null;
+  /** Something shows them, but they are not here yet. */
+  private missesOldDays = false;
   private record: BurnRecord | null = null;
   private gone: { since: number | null } | null = null;
   private wasFailed = false;
@@ -260,6 +262,7 @@ export class BoilerCycleCard extends LitElement {
         this.change !== null &&
         this.change < (days[MAX_DAYS]?.date ?? ''));
     this.everyDay = long ? allDays(entities, recorder, hass.states, this.now, this.timeZone) : null;
+    this.missesOldDays = long && !this.everyDay;
     // Only once: asking draws the card again, so it would never end while the answer is on its way.
     if (long && !loader.everything) queueMicrotask(() => this.needEverything());
     this.sayRange();
@@ -864,7 +867,9 @@ export class BoilerCycleCard extends LitElement {
               unit: this.unitOf('outdoor'),
               gasUnit: this.unitOf('gas'),
             })
-          : html`<p>${t('compare_nothing')}</p>`
+          : this.missesOldDays
+            ? this.waiting()
+            : html`<p>${t('compare_nothing')}</p>`
       }
       ${change === null ? html`<p class="muted">${t('compare_hint')}</p>` : nothing}
     </section>`;
