@@ -6,7 +6,7 @@ This page does not claim conformance. It says what was checked, how, and what wa
 
 ## Last check
 
-2026-12-30, version 0.3.0, in Chromium: on the demo with an invented boiler, and in Home Assistant 2026.12.4, there with the visual editor too.
+2026-12-30, version 0.4.0, in Chromium: on the demo with an invented boiler, and in Home Assistant 2026.12.4, there with the visual editor too.
 
 Found and fixed during this check:
 

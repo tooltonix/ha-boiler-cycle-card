@@ -79,14 +79,24 @@ export class HomeAssistant {
   command<T = unknown>(command: Json): Promise<T> {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(`${this.url.replace('http', 'ws')}/api/websocket`);
-      socket.onerror = () => reject(new Error(`WebSocket failed: ${command.type}`));
+      const fail = (why: string): void => {
+        clearTimeout(timer);
+        socket.close();
+        reject(new Error(`WebSocket ${why}: ${command.type}`));
+      };
+      // Without a limit, one lost answer would stop all tests.
+      const timer = setTimeout(() => fail('has no answer'), 20_000);
+      socket.onerror = () => fail('failed');
       socket.onmessage = ({ data }) => {
         const message = JSON.parse(String(data)) as Json;
         if (message.type === 'auth_required') {
           socket.send(JSON.stringify({ type: 'auth', access_token: this.token }));
         } else if (message.type === 'auth_ok') {
           socket.send(JSON.stringify({ id: 1, ...command }));
+        } else if (message.type === 'auth_invalid') {
+          fail('needs a new login');
         } else if (message.type === 'result') {
+          clearTimeout(timer);
           socket.close();
           if (message.success) resolve(message.result as T);
           else reject(new Error(`${command.type}: ${JSON.stringify(message.error)}`));

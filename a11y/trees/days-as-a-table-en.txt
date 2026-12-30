@@ -174,6 +174,22 @@ table
       text "15 min"
     cell "14 min"
       text "14 min"
+table
+  rowgroup
+    row
+      cell
+      columnheader "Heating + Hot water"
+        text "Heating + Hot water"
+  row
+    rowheader "Gas"
+      text "Gas"
+    cell "6.68 m³"
+      text "6.68 m³"
+  row
+    rowheader "Gas per degree day"
+      text "Gas per degree day"
+    cell "0.51 m³"
+      text "0.51 m³"
 paragraph
   text "Half of the burns for heating lasted 17 min or less."
 region "Burns on January 14"
@@ -360,6 +376,9 @@ group "Compare"
 paragraph
   strong
     text "13 starts fewer per day, each 5.7 minutes longer."
+paragraph
+  strong
+    text "About as much gas per degree day."
 table
   rowgroup
     row
@@ -390,6 +409,20 @@ table
     cell "4 h 55 min"
       text "4 h 55 min"
   row
+    rowheader "Gas per day"
+      text "Gas per day"
+    cell "5.95 m³"
+      text "5.95 m³"
+    cell "6.25 m³"
+      text "6.25 m³"
+  row
+    rowheader "Gas per degree day"
+      text "Gas per degree day"
+    cell "0.43 m³"
+      text "0.43 m³"
+    cell "0.44 m³"
+      text "0.44 m³"
+  row
     rowheader "Outside"
       text "Outside"
     cell "6.1 °C"
@@ -404,6 +437,6 @@ table
     cell "6 of 7"
       text "6 of 7"
 paragraph
-  text "Only burns for heating."
+  text "Starts and burner time are for heating only, gas is for hot water too."
 paragraph
   text "You changed something? Choose that day above and compare the days before and after it."

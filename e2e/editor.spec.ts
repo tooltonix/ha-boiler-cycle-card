@@ -69,7 +69,7 @@ for (const language of ['en', 'de'] as const) {
     page,
   }) => {
     const form = await openEditor(page, language);
-    expect(LABELS).toHaveLength(20);
+    expect(LABELS).toHaveLength(21);
     for (const label of LABELS) {
       // The field for the device shows its name only in the line below it.
       const seen = label === 'editor_device' ? 'editor_device_help' : label;

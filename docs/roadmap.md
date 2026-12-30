@@ -38,7 +38,7 @@ Analysis of the current state only: what EMS-ESP reports and what Home Assistant
 
 ## 0.4 – What does it cost?
 
-- [ ] Gas meter, gas per degree day (GAS)
+- [x] Gas meter, gas per degree day (GAS)
 
 ## Default catalog
 

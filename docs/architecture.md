@@ -1,6 +1,6 @@
 # Architecture
 
-Status: 2026-12-30, version 0.3.
+Status: 2026-12-30, version 0.4.
 
 ## Data flow
 
@@ -51,6 +51,7 @@ src/
     phases.ts           Cycling phases
     causes.ts           Likely causes of cycling phases
     periods.ts          Days → weeks, months, years
+    gas.ts              Gas and degree days
     compare.ts          Two times side by side
     calendar.ts         Days in the time zone of Home Assistant
   sources/

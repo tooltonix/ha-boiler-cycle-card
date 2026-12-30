@@ -43,7 +43,12 @@ export function configForm(language: string) {
         schema: ROLES.map((role) => ({
           name: role,
           selector: {
-            entity: { filter: { domain: BINARY.includes(role) ? 'binary_sensor' : 'sensor' } },
+            entity: {
+              filter:
+                role === 'gas'
+                  ? { domain: 'sensor', device_class: 'gas' }
+                  : { domain: BINARY.includes(role) ? 'binary_sensor' : 'sensor' },
+            },
           },
         })),
       },

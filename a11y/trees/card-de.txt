@@ -103,6 +103,17 @@ table
       text "8,4 min"
     cell "14 min"
       text "14 min"
+table
+  rowgroup
+    row
+      cell
+      columnheader "Heizen + Warmwasser"
+        text "Heizen + Warmwasser"
+  row
+    rowheader "Gas"
+      text "Gas"
+    cell "3,5 m³"
+      text "3,5 m³"
 paragraph
   text "Bei der Hälfte der Starts fürs Heizen lief der Brenner höchstens 4 min."
 heading "Vergleich" [level=3]
@@ -112,6 +123,9 @@ group "Vergleich"
 paragraph
   strong
     text "13 Starts weniger pro Tag, je 5,7 Minuten länger."
+paragraph
+  strong
+    text "Etwa gleich viel Gas pro Gradtag."
 table
   rowgroup
     row
@@ -142,6 +156,20 @@ table
     cell "4 h 55 min"
       text "4 h 55 min"
   row
+    rowheader "Gas pro Tag"
+      text "Gas pro Tag"
+    cell "5,95 m³"
+      text "5,95 m³"
+    cell "6,25 m³"
+      text "6,25 m³"
+  row
+    rowheader "Gas pro Gradtag"
+      text "Gas pro Gradtag"
+    cell "0,43 m³"
+      text "0,43 m³"
+    cell "0,44 m³"
+      text "0,44 m³"
+  row
     rowheader "Draußen"
       text "Draußen"
     cell "6,1 °C"
@@ -156,6 +184,6 @@ table
     cell "6 von 7"
       text "6 von 7"
 paragraph
-  text "Nur Starts fürs Heizen."
+  text "Starts und Brennzeit gelten nur fürs Heizen, das Gas auch fürs Warmwasser."
 paragraph
   text "Etwas geändert? Wähle oben den Tag und vergleiche die Tage davor und danach."

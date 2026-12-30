@@ -8,6 +8,9 @@ const HOUR = 60 * MINUTE;
 const DAYS = 45;
 /** Not part of EMS-ESP, so it must be chosen by hand. */
 export const OUTDOOR = 'sensor.outdoor_temperature';
+export const GAS = 'sensor.gas_meter';
+/** m³ in a minute of flame. */
+const GAS_RATE = 0.02;
 
 export const DEVICE = 'boiler-device';
 /** Name in EMS-ESP → entity in this home. */
@@ -145,6 +148,8 @@ export interface HomeOptions {
   boilers?: number;
   /** How many days ago the first burn was. */
   days?: number;
+  /** Whether there is a gas meter. */
+  gas?: boolean;
   /** Average temperature outside so many days ago. */
   outdoor?: (back: number) => number;
 }
@@ -322,6 +327,14 @@ export function createHome(options: HomeOptions): Home {
     states[OUTDOOR] = { state: String(outdoor(0)), attributes: { unit_of_measurement: '°C' } };
   }
 
+  const gasAt = (minutes: number): number => Math.round(minutes * GAS_RATE * 100) / 100;
+  if (options.gas) {
+    states[GAS] = {
+      state: String(gasAt(count('burnworkmin', now))),
+      attributes: { unit_of_measurement: 'm³' },
+    };
+  }
+
   const calls: Home['calls'] = [];
   const answer = (message: { type: string } & Record<string, unknown>): unknown => {
     calls.push(message);
@@ -349,6 +362,19 @@ export function createHome(options: HomeOptions): Home {
                 mean: outdoor(length - 1 - index),
               }));
               return [[id, means.filter(({ start }) => start >= from)]];
+            }
+            if (id === GAS && options.gas) {
+              const all = rows('burnworkmin', String(message.period), from);
+              return [
+                [
+                  id,
+                  all.map(({ start, state, change }) => ({
+                    start,
+                    state: gasAt(state),
+                    change: gasAt(change),
+                  })),
+                ],
+              ];
             }
             const name = names.find((one) => ENTITIES[one] === id);
             return name ? [[id, rows(name, String(message.period), from)]] : [];

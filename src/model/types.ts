@@ -57,6 +57,8 @@ export interface CalendarDay extends Span {
 export interface Day extends CalendarDay {
   starts: Amounts;
   minutes: Amounts;
+  /** From the gas meter, in its unit. Missing: not known. */
+  gas?: number;
   /** False if data are missing. Such a day is not rated. */
   complete: boolean;
   today: boolean;
