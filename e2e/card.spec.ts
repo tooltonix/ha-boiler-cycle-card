@@ -57,6 +57,22 @@ test('PAST-5: a chart shows its data as a table', async ({ page }) => {
   await expect(card.getByRole('row').filter({ hasText: 'Hot water' }).first()).toBeVisible();
 });
 
+test('PAST-4 COMP-1 COMP-2: weeks, and what a change has changed', async ({ page }) => {
+  const card = await openCard(page, 'viewer');
+  await control(card, 'range-week').click();
+  await expect(card.locator('.details')).toContainText('Starts per day');
+  await expect(control(card, 'days')).toHaveAttribute('aria-valuemax', /^[2-9]$/);
+  await control(card, 'range-7').click();
+  await control(card, 'day-previous').click();
+  await control(card, 'day-previous').click();
+  await control(card, 'compare-day').click();
+  await expect(control(card, 'compare-change')).toHaveAttribute('aria-pressed', 'true');
+  // Yesterday had 24 starts of 14 minutes, the day before the chosen one as many as usual.
+  const row = (name: string) => card.locator('section').last().locator('tr', { hasText: name });
+  await expect(row('Days with data')).toContainText('1 of 1');
+  await expect(row('Starts per day')).toContainText('24');
+});
+
 test('NOW-1 NOW-2 PERF-4: the burner starts while the card is open', async ({ page }) => {
   const card = await openCard(page, 'user');
   await control(card, 'range-30').focus();
@@ -125,7 +141,16 @@ test('SAFE-1 SAFE-3: the card only reads and contacts nobody', async ({ page }) 
     if (protocol.startsWith('http') && hostname !== '127.0.0.1') foreign.push(request.url());
   });
   const card = await openCard(page, 'admin');
-  for (const name of ['help', 'burnsTable', 'daysTable', 'range-30', 'day-previous', 'today']) {
+  for (const name of [
+    'help',
+    'burnsTable',
+    'daysTable',
+    'range-30',
+    'day-previous',
+    'compare-day',
+    'today',
+    'range-year',
+  ]) {
     await control(card, name).click();
   }
   expect(calls).toEqual([]);
@@ -164,7 +189,7 @@ for (const scheme of ['light', 'dark'] as const) {
       ).toEqual([]);
     };
     await check();
-    for (const name of ['help', 'day-previous', 'burnsTable', 'daysTable']) {
+    for (const name of ['help', 'day-previous', 'compare-day', 'burnsTable', 'daysTable']) {
       await control(card, name).click();
     }
     await check();

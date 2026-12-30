@@ -1,14 +1,24 @@
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { describeComparison, renderComparison } from './comparison';
 import { type CardConfig, pageLanguage, parseConfig, RANGES, type Range } from './config';
-import { daysStyles, renderDayNumbers, renderDaysChart, renderDaysTable } from './days-chart';
+import {
+  daysStyles,
+  type Item,
+  isPeriod,
+  renderDayNumbers,
+  renderDaysChart,
+  renderDaysTable,
+} from './days-chart';
 import { configForm } from './editor';
 import {
+  allDays,
   goneSince,
   hasCounter,
   type Now,
   noteStates,
   readDays,
   readNow,
+  readOutdoor,
   readRecord,
   withoutStatistics,
 } from './facts';
@@ -16,8 +26,10 @@ import type { HassEntity, HomeAssistant } from './ha/types';
 import { formatMinutes, type Key, localizer, type Texts, writeMinutes } from './i18n';
 import { LOADED_DAYS, Loader } from './loader';
 import { cutRecord, medianLength, viewRecord } from './model/burns';
-import { lastDays } from './model/calendar';
+import { firstWeekday, lastDays } from './model/calendar';
+import { type Comparison, compareAround, compareLast, MAX_DAYS } from './model/compare';
 import { missedStarts } from './model/days';
+import { periodsOf, UNITS, type Unit } from './model/periods';
 import { findPhases } from './model/phases';
 import { headline, type Rating, rateDay } from './model/rating';
 import type { BurnRecord, Day, Span } from './model/types';
@@ -45,6 +57,8 @@ const NARROW = 560;
 /** From here on, chart and numbers of a day are side by side, see the styles. */
 const WIDE = 640;
 const PADDING = 32;
+/** Weeks, months or years in one chart. */
+const PAGE = 12;
 /** The usual height of the element that shows how large the text is, see the styles. */
 const PROBE = 20;
 
@@ -76,11 +90,14 @@ export class BoilerCycleCard extends LitElement {
   private config: CardConfig = parseConfig({});
   private i18n: Texts = localizer('en');
   private readonly loader = new Loader(() => this.changed());
-  private range: Range = 7;
-  /** The date of the chosen day. Null: today. */
+  private range: Range | Unit = 7;
+  /** The date of the chosen day, week, month or year. Null: the newest one. */
   private day: string | null = null;
   /** When the chosen burn began. Null: the newest one. */
   private burn: number | null = null;
+  /** What is compared: the last days, or the days around a change. */
+  private compared: Range | 'change' = 7;
+  private change: string | null = null;
   private help = false;
   private burnsTable = false;
   private daysTable = false;
@@ -90,9 +107,13 @@ export class BoilerCycleCard extends LitElement {
 
   private now = 0;
   private days: Day[] | null = null;
+  /** Since the boiler was first recorded. Only if something shows it. */
+  private everyDay: Day[] | null = null;
   private record: BurnRecord | null = null;
   private gone: { since: number | null } | null = null;
   private wasFailed = false;
+  /** A range was chosen, but its numbers are not here yet. */
+  private unsaid = false;
 
   private visible = false;
   private timer: ReturnType<typeof setInterval> | undefined;
@@ -122,6 +143,10 @@ export class BoilerCycleCard extends LitElement {
     const next = parseConfig(config);
     // While editing, every letter of the title arrives here. The chosen range must survive it.
     if (next.range !== this.config.range || !this.hasUpdated) this.range = next.range;
+    if (next.change !== this.config.change) {
+      this.change = next.change ?? null;
+      this.compared = next.change ? 'change' : 7;
+    }
     this.config = next;
     this.loader.choose({ device: next.device, entities: next.entities });
     this.changed();
@@ -223,6 +248,15 @@ export class BoilerCycleCard extends LitElement {
     this.record = readRecord(entities, recorder, this.now);
     const days = lastDays(this.now, LOADED_DAYS, this.timeZone);
     this.days = readDays(entities, recorder, hass.states, this.record, days, this.now);
+    const long =
+      typeof this.range === 'string' ||
+      (this.compared === 'change' &&
+        this.change !== null &&
+        this.change < (days[MAX_DAYS]?.date ?? ''));
+    this.everyDay = long ? allDays(entities, recorder, hass.states, this.now, this.timeZone) : null;
+    // Only once: asking draws the card again, so it would never end while the answer is on its way.
+    if (long && !loader.everything) queueMicrotask(() => this.needEverything());
+    this.sayRange();
     this.sayChanges(isEnough(boiler) ? goneSince(entities, hass.states) : null);
   }
 
@@ -526,50 +560,134 @@ export class BoilerCycleCard extends LitElement {
     </section>`;
   }
 
-  private chooseRange(range: Range): void {
+  private chooseRange(range: Range | Unit): void {
     this.range = range;
     // Otherwise a day would be chosen that nobody can see.
-    if (!this.days?.slice(-range).some(({ date }) => date === this.day)) this.day = null;
-    this.announcer.say(this.daysSummary(this.days?.slice(-range) ?? []));
+    if (!this.items()?.some(({ date }) => date === this.day)) this.day = null;
+    if (typeof range === 'string') this.needEverything();
+    this.unsaid = true;
+    this.sayRange();
+    this.changed();
   }
 
-  private daysSummary(days: Day[]): string {
-    const { t, number, date } = this.i18n;
-    const [first, last] = [days[0], days.at(-1)];
-    const totals = days
-      .filter(({ complete, today }) => complete && !today)
-      .map(({ starts }) => starts.all ?? starts.heating ?? 0);
-    if (!first || !last || totals.length === 0) return t('reason_no_data');
-    const short = (day: Day) => date((day.start + day.end) / 2, { day: 'numeric', month: 'short' });
+  /** What the chart shows now. Older days may have to be loaded first. */
+  private sayRange(): void {
+    const items = this.items();
+    if (!this.unsaid || !items) return;
+    this.unsaid = false;
+    this.announcer.say(this.daysSummary(this.visibleItems(items).shown));
+  }
+
+  /** Days that are older than what is always loaded. */
+  private needEverything(): void {
+    this.loader.everything = true;
+    this.tick();
+  }
+
+  private get weekStart(): number {
+    return firstWeekday(this.hass?.locale?.first_weekday, this.i18n.locale);
+  }
+
+  /** What there is to choose from. Null: not loaded yet. */
+  private items(): Item[] | null {
+    const { range } = this;
+    if (typeof range === 'number') return this.days?.slice(-range) ?? null;
+    return this.everyDay && periodsOf(this.everyDay, range, this.weekStart);
+  }
+
+  /** Not more than fit into the chart. The chosen one is among them. */
+  private visibleItems(items: Item[]): { shown: Item[]; from: number; index: number } {
+    const found = items.findIndex(({ date }) => date === this.day);
+    const index = found < 0 ? items.length - 1 : found;
+    if (typeof this.range === 'number') return { shown: items, from: 0, index };
+    const pages = Math.floor((items.length - 1 - index) / PAGE);
+    const end = items.length - pages * PAGE;
+    const from = Math.max(0, end - PAGE);
+    return { shown: items.slice(from, end), from, index };
+  }
+
+  /** The first and the last day of a time. */
+  private spanName(first: Span, last: Span): string {
+    const { date, t } = this.i18n;
+    const [from, to] = [first.start + DAY / 2, last.end - DAY / 2];
+    const year = (at: number) => date(at, { year: 'numeric' });
+    // The last months are clear without it.
+    const old = this.now - from > 300 * DAY;
+    const short = (at: number, withYear: boolean) =>
+      date(at, { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
+    return t('period', { from: short(from, old && year(from) !== year(to)), to: short(to, old) });
+  }
+
+  private daysSummary(items: Item[]): string {
+    const { t, number } = this.i18n;
+    const [first, last] = [items[0], items.at(-1)];
+    let [sum, count] = [0, 0];
+    for (const item of items) {
+      const { all, heating } = isPeriod(item) ? item.perDay : item.starts;
+      const days = isPeriod(item) ? item.counted : item.complete && !item.today ? 1 : 0;
+      sum += (all ?? heating ?? 0) * days;
+      count += days;
+    }
+    if (!first || !last || count === 0) return t('reason_no_data');
     return t('days_summary', {
-      from: short(first),
-      to: short(last),
-      average: number(Math.round(totals.reduce((sum, one) => sum + one, 0) / totals.length)),
+      span: this.spanName(first, last),
+      average: number(Math.round(sum / count)),
     });
+  }
+
+  /** "Friday, January 9", "Jan 5 to Jan 11", "January 2026", "2026" */
+  private itemName(item: Item): string {
+    const { date } = this.i18n;
+    if (!isPeriod(item)) return `${this.dayName(item)}, ${this.longDate(item)}`;
+    if (item.unit === 'week') return this.spanName(item, item);
+    return date(item.start + DAY / 2, {
+      year: 'numeric',
+      ...(item.unit === 'month' ? { month: 'long' } : {}),
+    });
+  }
+
+  private choices<T extends string | number>(
+    name: string,
+    title: string,
+    chosen: T,
+    options: (readonly [T, string])[],
+    choose: (value: T) => void,
+  ) {
+    return html`<div class="switch" role="group" aria-label=${title}>
+      ${options.map(
+        ([value, text]) => html`<button
+          type="button"
+          data-focus="${name}-${value}"
+          aria-pressed=${chosen === value}
+          @click=${() => choose(value)}
+        >
+          ${text}
+        </button>`,
+      )}
+    </div>`;
   }
 
   private pastDays() {
     const { i18n, limits } = this;
-    const { t, number } = i18n;
+    const { t } = i18n;
+    // The history alone does not reach back further than some days (SRC-5).
+    const units = hasCounter(this.loader.boiler?.entities ?? {}) ? UNITS : [];
     const head = html`<div class="bar">
       <h3>${t('past_days')}</h3>
-      <div class="switch" role="group" aria-label=${t('past_days')}>
-        ${RANGES.map(
-          (range) => html`<button
-            type="button"
-            data-focus="range-${range}"
-            aria-pressed=${this.range === range}
-            @click=${() => this.chooseRange(range)}
-          >
-            ${t('range', { count: number(range) })}
-          </button>`,
-        )}
-      </div>
+      ${this.choices(
+        'range',
+        t('past_days'),
+        this.range,
+        [
+          ...RANGES.map((range) => [range, this.rangeName(range)] as const),
+          ...units.map((unit) => [unit, t(`unit_${unit}`)] as const),
+        ],
+        (range) => this.chooseRange(range),
+      )}
     </div>`;
-    if (!this.days) return html`<section>${head}${this.waiting(true)}</section>`;
-    const days = this.days.slice(-this.range);
-    const found = days.findIndex(({ date }) => date === this.day);
-    const index = found < 0 ? days.length - 1 : found;
+    const days = this.items();
+    if (!days) return html`<section>${head}${this.waiting(true)}</section>`;
+    const { shown, from, index } = this.visibleItems(days);
     const day = days[index];
     if (!day) return nothing;
     const choose = (target: number): void => {
@@ -577,26 +695,22 @@ export class BoilerCycleCard extends LitElement {
       this.changed();
     };
     const rating = rateDay(day, limits);
-    const text = [
-      `${this.dayName(day)}, ${this.longDate(day)}`,
-      this.summary(day, rating),
-      this.levelText(rating),
-    ];
+    const text = [this.itemName(day), this.summary(day, rating), this.levelText(rating)];
     return html`<section>
       ${head}
-      <p class="muted">${this.daysSummary(days)}</p>
+      <p class="muted">${this.daysSummary(shown)}</p>
       <div class="past">
         <div>
           ${
             this.daysTable
-              ? renderDaysTable(i18n, days, limits)
+              ? renderDaysTable(i18n, shown, limits, (item) => this.shortName(item))
               : renderDaysChart({
                   i18n,
-                  days,
+                  days: shown,
                   limits,
-                  chosen: index,
+                  chosen: index - from,
                   scale: this.scale,
-                  choose,
+                  choose: (target) => choose(from + target),
                   text: text.filter((part) => part !== null).join('. '),
                 })
           }
@@ -618,34 +732,129 @@ export class BoilerCycleCard extends LitElement {
   }
 
   private dayDetails(
-    day: Day,
+    day: Item,
     rating: Rating,
     index: number,
     count: number,
     choose: (index: number) => void,
   ) {
     const { i18n, record } = this;
-    const { t, plural } = i18n;
-    const phases = this.phasesOf(day);
+    const { t, plural, number } = i18n;
+    const period = isPeriod(day);
+    const phases = period ? 0 : this.phasesOf(day);
     const notes = [
       this.levelText(rating),
       day.today ? t('so_far') : null,
+      isPeriod(day) && day.counted < day.finished
+        ? t('days_with_data', { count: number(day.counted), all: number(day.finished) })
+        : null,
       phases > 0 ? plural('phases', phases) : null,
     ];
     const empty = day.starts.all === null && day.starts.heating === null;
     return html`${this.stepper({
       name: 'day',
-      labels: [t('previous_day'), t('next_day')],
+      labels: period
+        ? [t('previous_period'), t('next_period')]
+        : [t('previous_day'), t('next_day')],
       index,
       count,
       choose,
       lines: [
-        html`<strong>${this.dayName(day)}</strong>, ${this.longDate(day)}`,
+        period
+          ? html`<strong>${this.itemName(day)}</strong>`
+          : html`<strong>${this.dayName(day)}</strong>, ${this.longDate(day)}`,
         notes.filter((note) => note !== null).join(', '),
       ],
     })}
     ${empty ? nothing : renderDayNumbers(i18n, day)}
-    ${record && this.hasHistory(day) ? this.dayHistory(day, record) : nothing}`;
+    ${record && !period && this.hasHistory(day) ? this.dayHistory(day, record) : nothing}
+    ${
+      period || day.today || !hasCounter(this.loader.boiler?.entities ?? {})
+        ? nothing
+        : html`<div class="actions">
+            <button type="button" data-focus="compare-day" @click=${() => this.chooseCompared('change', day.date)}>
+              ${icon('mdi:compare-horizontal')}<span>${t('compare_day')}</span>
+            </button>
+          </div>`
+    }`;
+  }
+
+  private rangeName(range: Range): string {
+    return this.i18n.t('range', { count: this.i18n.number(range) });
+  }
+
+  /** For a column of a table. */
+  private shortName(item: Item): string {
+    if (isPeriod(item)) return this.itemName(item);
+    return this.i18n.date((item.start + item.end) / 2, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'numeric',
+    });
+  }
+
+  private chooseCompared(compared: Range | 'change', change = this.change): void {
+    this.compared = compared;
+    this.change = change;
+    const comparison = this.comparison();
+    this.announcer.say(
+      comparison ? describeComparison(this.i18n, comparison) : this.i18n.t('compare_nothing'),
+    );
+    this.changed();
+  }
+
+  private comparison(): Comparison | null {
+    const { days, compared, change, loader } = this;
+    if (!days) return null;
+    if (compared === 'change' && change) {
+      const all = this.everyDay ?? days;
+      return compareAround(all, change, readOutdoor(loader.recorder, all));
+    }
+    const length = compared === 'change' ? 7 : compared;
+    return compareLast(days, length, readOutdoor(loader.recorder, days));
+  }
+
+  private compare() {
+    const { i18n, change } = this;
+    const { t } = i18n;
+    if (!this.days || !hasCounter(this.loader.boiler?.entities ?? {})) return nothing;
+    const comparison = this.comparison();
+    const outdoor = this.loader.boiler?.entities.outdoor;
+    const unit = outdoor ? this.hass?.states[outdoor]?.attributes?.unit_of_measurement : undefined;
+    const day =
+      change === null
+        ? ''
+        : i18n.date(Date.parse(change), {
+            timeZone: 'UTC',
+            day: 'numeric',
+            month: 'short',
+          });
+    return html`<section>
+      <div class="bar">
+        <h3>${t('compare')}</h3>
+        ${this.choices<Range | 'change'>(
+          'compare',
+          t('compare'),
+          this.compared,
+          [
+            ...RANGES.map((range) => [range, this.rangeName(range)] as const),
+            ...(change === null ? [] : [['change', t('compare_around', { day })] as const]),
+          ],
+          (compared) => this.chooseCompared(compared),
+        )}
+      </div>
+      ${
+        comparison
+          ? renderComparison({
+              i18n,
+              comparison,
+              name: ({ first, last }) => this.spanName(first, last),
+              unit: typeof unit === 'string' ? unit : undefined,
+            })
+          : html`<p>${t('compare_nothing')}</p>`
+      }
+      ${change === null ? html`<p class="muted">${t('compare_hint')}</p>` : nothing}
+    </section>`;
   }
 
   /** What only the history knows about a day. */
@@ -776,7 +985,8 @@ export class BoilerCycleCard extends LitElement {
     return html`
       ${this.gone ? this.message('warn', this.goneText(this.gone.since)) : nothing} ${failure}
       <div class="top">${this.verdict()} ${now && !this.gone ? this.nowPart(now) : nothing}</div>
-      ${boiler.entities.burner ? this.lastDay() : nothing} ${this.pastDays()} ${this.notes()}
+      ${boiler.entities.burner ? this.lastDay() : nothing} ${this.pastDays()}
+      ${this.compare()} ${this.notes()}
       ${this.found()}
     `;
   }

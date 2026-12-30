@@ -1,6 +1,7 @@
 /** Puts together what the card shows, from the loaded data and the live states. No drawing here. */
 import type { HassEntity } from './ha/types';
 import { readBurns } from './model/burns';
+import { lastDays } from './model/calendar';
 import { type Counter, type Counters, daysFromBurns, daysFromCounters } from './model/days';
 import type { Amounts, BurnRecord, CalendarDay, Change, Day, Use } from './model/types';
 import { HISTORY_DAYS, type Recorder, readOn } from './sources/recorder';
@@ -29,6 +30,7 @@ export const wantedOf = (entities: Entities) => ({
   states: [entities.burner, entities.dhw_active].filter((id) => id !== undefined),
   counters: COUNTERS.map((role) => entities[role]).filter((id) => id !== undefined),
   reference: referenceOf(entities),
+  outdoor: entities.outdoor,
 });
 
 const timeOf = (iso: string | undefined): number | null => {
@@ -97,17 +99,49 @@ export function readDays(
     starts: counters('starts', 'heating_starts', 'dhw_starts'),
     minutes: counters('minutes', 'heating_minutes', 'dhw_minutes'),
     hours: recorder.loaded.hours,
+    hoursFrom: recorder.loaded.hoursFrom,
   });
 }
 
-/** Counters without long-term statistics (SRC-9). */
+/** Since the counters are recorded (PAST-4). Null: not loaded yet. */
+export function allDays(
+  entities: Entities,
+  recorder: Recorder,
+  states: States,
+  now: number,
+  timeZone: string,
+): Day[] | null {
+  const { everything, days } = recorder.loaded;
+  if (!everything) return null;
+  const first = Math.min(
+    now,
+    ...COUNTERS.map((role) => entities[role]).map((id) => (id && days.get(id)?.[0]?.start) || now),
+  );
+  const count = Math.round((now - first) / 86_400_000) + 2;
+  const calendar = lastDays(now, count, timeZone).filter(({ end }) => end > first);
+  return readDays(entities, recorder, states, null, calendar, now);
+}
+
+/** Average temperature outside for each date (COMP-3). */
+export const readOutdoor = ({ loaded }: Recorder, days: CalendarDay[]): Map<string, number> => {
+  const means = new Map(loaded.outdoor.map(({ start, mean }) => [start, mean]));
+  return new Map(
+    days.flatMap(({ date, start }) => {
+      const mean = means.get(start);
+      return mean === undefined ? [] : [[date, mean] as const];
+    }),
+  );
+};
+
+/** What has no long-term statistics (SRC-9). */
 export function withoutStatistics(entities: Entities, recorder: Recorder): Role[] {
   if (!recorder.statisticsLoaded) return [];
-  const { days, recent } = recorder.loaded;
-  return COUNTERS.filter((role) => {
+  const { days, recent, outdoor } = recorder.loaded;
+  const missing = COUNTERS.filter((role) => {
     const id = entities[role];
     return id && !days.get(id)?.length && !recent.get(id)?.length;
   });
+  return entities.outdoor && outdoor.length === 0 ? [...missing, 'outdoor'] : missing;
 }
 
 export interface Now {

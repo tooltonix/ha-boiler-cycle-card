@@ -11,6 +11,8 @@ export const ROLES = [
   'power',
   'flow',
   'flow_target',
+  // Never found, only chosen: the sensor of a boiler is often missing or in the sun.
+  'outdoor',
 ] as const;
 
 export type Role = (typeof ROLES)[number];

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  allDays,
   goneSince,
   noteStates,
   readDays,
   readNow,
+  readOutdoor,
   readRecord,
   withoutStatistics,
 } from '../../src/facts';
@@ -12,7 +14,7 @@ import { viewRecord } from '../../src/model/burns';
 import { lastDays } from '../../src/model/calendar';
 import { missedStarts } from '../../src/model/days';
 import type { Role } from '../../src/sources/source';
-import { createHome, DEVICE, ENTITIES, type HomeOptions, SCENES } from '../fixtures/home';
+import { createHome, DEVICE, ENTITIES, type HomeOptions, OUTDOOR, SCENES } from '../fixtures/home';
 
 const NOW = Date.parse('2026-01-15T14:00:00Z');
 const MINUTE = 60_000;
@@ -106,6 +108,51 @@ describe('loading', () => {
     expect(loader.failed).toBe(true);
     expect(record).toBeNull();
     expect(days?.at(-1)?.starts.heating).toBe(19);
+  });
+});
+
+describe('all days', () => {
+  it('PAST-4 PERF-5 loads them only when somebody wants them, and only once', async () => {
+    const { loader, entities, recorder, hass, calls, days } = await load({ days: 500 });
+    const everyDay = () => allDays(entities, recorder, hass.states, NOW, 'UTC');
+    expect(everyDay()).toBeNull();
+    calls.length = 0;
+    loader.everything = true;
+    await loader.refresh(hass, NOW + 1000, 'UTC');
+    expect(types(calls)).toEqual(['recorder/statistics_during_period']);
+    await loader.refresh(hass, NOW + 2000, 'UTC');
+    expect(calls).toHaveLength(1);
+    const all = everyDay();
+    expect(all).toHaveLength(500);
+    // Nobody knows when the first day of the record began.
+    expect(all?.slice(0, 2).map(({ complete }) => complete)).toEqual([false, true]);
+    // The last days are the same as before.
+    expect(all?.slice(-LOADED_DAYS + 1)).toEqual(days?.slice(1));
+  });
+
+  it('PAST-4 has at least today without any statistics', async () => {
+    const { loader, entities, recorder, hass } = await load(SCENES.statistics());
+    loader.everything = true;
+    await loader.refresh(hass, NOW + 1000, 'UTC');
+    expect(allDays(entities, recorder, hass.states, NOW, 'UTC')?.at(-1)?.today).toBe(true);
+  });
+
+  it('COMP-3 reads the temperature outside only if an entity is chosen', async () => {
+    const outdoor = (back: number) => back;
+    const without = await load({ outdoor });
+    expect(without.entities.outdoor).toBeUndefined();
+    expect(readOutdoor(without.recorder, without.days ?? []).size).toBe(0);
+    const { recorder, days, entities } = await load(
+      { outdoor },
+      { entities: { outdoor: OUTDOOR } },
+    );
+    expect(readOutdoor(recorder, days ?? []).get('2026-01-10')).toBe(5);
+    expect(withoutStatistics(entities, recorder)).toEqual([]);
+  });
+
+  it('SRC-9 names an outdoor sensor without statistics', async () => {
+    const { recorder, entities } = await load({}, { entities: { outdoor: OUTDOOR } });
+    expect(withoutStatistics(entities, recorder)).toEqual(['outdoor']);
   });
 });
 

@@ -12,12 +12,12 @@ paragraph
   text "1 cycling phase"
 heading "Last 24 hours" [level=3]
 paragraph
-  text "27 burns, 1 cycling phase"
+  text "35 burns, 3 cycling phases"
 text "Heating"
 text "Hot water"
 text "Cycling phase (many short burns)"
 text "No data"
-slider "Last 24 hours: 27 burns, 1 cycling phase"
+slider "Last 24 hours: 35 burns, 3 cycling phases"
 button "Previous burn"
 paragraph
   strong
@@ -28,13 +28,20 @@ button "Next burn" [disabled]
 list
   listitem [level=1]
     text "09:40 to 11:56: 13 short burns, about 3.3 minutes each"
+  listitem [level=1]
+    text "Yesterday 21:47 to 22:51: 6 short burns, about 3.6 minutes each"
+  listitem [level=1]
+    text "Yesterday 20:48 to 21:24: 4 short burns, about 3.5 minutes each"
 button "Show as table"
 heading "Past days" [level=3]
 group "Past days"
   button "7 days" [pressed=true]
   button "30 days"
+  button "Weeks"
+  button "Months"
+  button "Years"
 paragraph
-  text "Jan 9 to Jan 15: 28 starts per day on average"
+  text "Jan 9 to Jan 15: 22 starts per day on average"
 text "Heating"
 text "Hot water"
 slider "Starts per day, Minutes per start, heating"
@@ -82,3 +89,57 @@ table
       text "14 min"
 paragraph
   text "Half of the burns for heating lasted 4 min or less."
+heading "Compare" [level=3]
+group "Compare"
+  button "7 days" [pressed=true]
+  button "30 days"
+paragraph
+  strong
+    text "13 starts fewer per day, each 5.7 minutes longer."
+table
+  rowgroup
+    row
+      cell
+      columnheader "Jan 1 to Jan 7"
+        text "Jan 1 to Jan 7"
+      columnheader "Jan 8 to Jan 14"
+        text "Jan 8 to Jan 14"
+  row
+    rowheader "Starts per day"
+      text "Starts per day"
+    cell "34.1"
+      text "34.1"
+    cell "21.2"
+      text "21.2"
+  row
+    rowheader "Per start"
+      text "Per start"
+    cell "8.2 min"
+      text "8.2 min"
+    cell "13.9 min"
+      text "13.9 min"
+  row
+    rowheader "Burner time per day"
+      text "Burner time per day"
+    cell "4 h 41 min"
+      text "4 h 41 min"
+    cell "4 h 55 min"
+      text "4 h 55 min"
+  row
+    rowheader "Outside"
+      text "Outside"
+    cell "6.1 °C"
+      text "6.1 °C"
+    cell "5.8 °C"
+      text "5.8 °C"
+  row
+    rowheader "Days with data"
+      text "Days with data"
+    cell "7 of 7"
+      text "7 of 7"
+    cell "6 of 7"
+      text "6 of 7"
+paragraph
+  text "Only burns for heating."
+paragraph
+  text "You changed something? Choose that day above and compare the days before and after it."

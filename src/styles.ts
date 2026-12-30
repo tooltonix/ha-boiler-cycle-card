@@ -115,10 +115,15 @@ export const cardStyles = css`
   }
   .bar {
     min-height: 44px;
-    margin: -8px 0 4px;
+    margin: -8px 0 8px;
+    row-gap: 8px;
   }
   .switch {
-    display: inline-flex;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .switch button {
     border: 1px solid var(--bc-edge);
     border-radius: 22px;
   }

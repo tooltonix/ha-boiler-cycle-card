@@ -16,10 +16,10 @@ paragraph
   text "since 13:48"
 heading "Last 24 hours" [level=3]
 paragraph
-  text "28 burns, 1 cycling phase"
+  text "36 burns, 3 cycling phases"
 text "Burner on"
 text "Cycling phase (many short burns)"
-slider "Last 24 hours: 28 burns, 1 cycling phase"
+slider "Last 24 hours: 36 burns, 3 cycling phases"
 button "Previous burn"
 paragraph
   strong
@@ -30,13 +30,17 @@ button "Next burn" [disabled]
 list
   listitem [level=1]
     text "09:40 to 11:56: 13 short burns, about 3.3 minutes each"
+  listitem [level=1]
+    text "Yesterday 21:47 to 22:51: 6 short burns, about 3.6 minutes each"
+  listitem [level=1]
+    text "Yesterday 20:48 to 21:24: 4 short burns, about 3.5 minutes each"
 button "Show as table"
 heading "Past days" [level=3]
 group "Past days"
   button "7 days" [pressed=true]
   button "30 days"
 paragraph
-  text "Jan 9 to Jan 15: 27 starts per day on average"
+  text "Jan 9 to Jan 15: 21 starts per day on average"
 text "Heating and hot water"
 slider "Starts per day, Minutes per start"
 text "from 10 min: long burns"

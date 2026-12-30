@@ -68,31 +68,52 @@ export interface DayInput {
   minutes: Counters;
   /** The beginnings of all hours for which a counter of starts has data. */
   hours: number[];
+  /** Since when `hours` says anything. Of older days, only the total is known. */
+  hoursFrom?: number;
+}
+
+/** The sum of the rows of each day, in one pass: both are in order. */
+function byDay(rows: Row[], days: CalendarDay[]): (number | null)[] {
+  let next = 0;
+  return days.map(({ start, end }) => {
+    const changes: (number | null)[] = [];
+    for (let row = rows[next]; row && row.start < end; row = rows[++next]) {
+      if (row.start >= start) changes.push(row.change);
+    }
+    return total(changes);
+  });
 }
 
 /** Days from the counters of the boiler (NUM-1 to NUM-5). */
-export function daysFromCounters({ days, now, starts, minutes, hours }: DayInput): Day[] {
+export function daysFromCounters(input: DayInput): Day[] {
+  const { days, now, starts, minutes, hours, hoursFrom = Number.NEGATIVE_INFINITY } = input;
   const known = new Set(hours);
   const first = hours.length > 0 ? Math.min(...hours) : Number.POSITIVE_INFINITY;
-  return days.map((day) => {
-    const today = inside(day, now);
-    const read = (counter: Counter | undefined): number | null => {
-      if (!counter) return null;
-      const value = today
-        ? soFar(counter, day)
-        : total(counter.days.filter(({ start }) => inside(day, start)).map((row) => row.change));
-      return sound(value);
+  const firstRow = Math.min(
+    ...Object.values(starts).map((counter) => counter.days[0]?.start ?? Number.POSITIVE_INFINITY),
+  );
+  const reader = (counters: Counters) => {
+    const read = (counter: Counter | undefined) => {
+      if (!counter) return () => null;
+      const values = byDay(counter.days, days);
+      return (day: CalendarDay, index: number): number | null =>
+        sound(inside(day, now) ? soFar(counter, day) : (values[index] ?? null));
     };
-    const amounts = (counters: Counters): Amounts =>
-      complement({
-        all: read(counters.all),
-        heating: read(counters.heating),
-        dhw: read(counters.dhw),
-      });
-    const result = { starts: amounts(starts), minutes: amounts(minutes) };
+    const [all, heating, dhw] = [read(counters.all), read(counters.heating), read(counters.dhw)];
+    return (day: CalendarDay, index: number): Amounts =>
+      complement({ all: all(day, index), heating: heating(day, index), dhw: dhw(day, index) });
+  };
+  const [startsOf, minutesOf] = [reader(starts), reader(minutes)];
+  return days.map((day, index) => {
+    const today = inside(day, now);
+    const result = { starts: startsOf(day, index), minutes: minutesOf(day, index) };
+    const some = Object.values(result.starts).some((value) => value !== null);
+    // The first day of a record may have begun at any time.
+    if (day.start < hoursFrom)
+      return { ...day, ...result, complete: some && day.start > firstRow, today };
     // The current hour and the one before may not be in the statistics yet.
     const until = today ? now - 2 * HOUR : day.end;
-    let complete = !inside(day, first) && Object.values(result.starts).some((n) => n !== null);
+    let complete = !inside(day, first) && some;
     for (let hour = day.start; complete && hour + HOUR <= until; hour += HOUR) {
       // Time zones with half hours: the statistics have the full hours of UTC.
       complete = known.has(Math.ceil(hour / HOUR) * HOUR);

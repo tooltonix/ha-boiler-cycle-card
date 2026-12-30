@@ -10,9 +10,19 @@ export interface CardConfig {
   title?: string;
   device?: string;
   language?: string;
+  /** The day on which something was changed, for example "2026-01-31". */
+  change?: string;
   range: Range;
   entities: Partial<Record<Role, string>>;
   thresholds: Thresholds;
+}
+
+/** Unquoted dates in YAML arrive as a date, or as text with a time. */
+function dateOf(value: unknown): string | null {
+  const text = value instanceof Date ? value.toJSON() : value;
+  const [, date = ''] = (typeof text === 'string' && /^(\d{4}-\d\d-\d\d)(T|$)/.exec(text)) || [];
+  const at = Date.parse(date);
+  return Number.isFinite(at) && new Date(at).toISOString().startsWith(date) ? date : null;
 }
 
 /** Errors use the language of the page, because Home Assistant shows them in place of the card. */
@@ -66,5 +76,6 @@ export function parseConfig(input: unknown): CardConfig {
     const value = text(raw[option], () => fail('config_text', option));
     if (value !== undefined) config[option] = value;
   }
+  if (raw.change) config.change = dateOf(raw.change) ?? fail('config_date', 'change');
   return config;
 }
