@@ -2,7 +2,7 @@
 
 # Boiler Cycle Card
 
-> **Status: planning.** There is nothing to install yet. This repository contains the specification. The [roadmap](docs/roadmap.md) says what comes next.
+> **Status: not released yet.** The card is built and tested with an invented boiler. Tests in a real Home Assistant come next, see the [roadmap](docs/roadmap.md).
 
 Does your gas boiler start too often? A Home Assistant dashboard card that shows how many times the burner starts, how long it stays on, and whether that is getting better.
 
@@ -36,8 +36,8 @@ Planned: Home Assistant 2026.11 or newer, and EMS-ESP with MQTT discovery switch
 | [Architecture](docs/architecture.md) | Where the data come from and how they are evaluated |
 | [Decisions](docs/adr/README.md) | Why it is built this way |
 | [Comparison](docs/comparison.md) | Similar projects, what we learned from them, and when they are the better choice |
-| [Accessibility](docs/accessibility.md) | Target and how it will be checked |
-| [Testing](docs/testing.md) | How the card will be tested |
+| [Accessibility](docs/accessibility.md) | Target, result for each WCAG criterion, known gaps |
+| [Testing](docs/testing.md) | How the card is tested |
 | [Roadmap](docs/roadmap.md) | Versions and open work |
 
 ## Help

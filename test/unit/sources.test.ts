@@ -125,7 +125,8 @@ describe('recorder', () => {
     await recorder.loadHistory(callWS, NOW + 300_000);
     await recorder.loadStatistics(callWS, days);
     expect(ws.mock.calls.map(([{ period, start_time }]) => [period, start_time])).toEqual([
-      [undefined, new Date(NOW).toISOString()],
+      // The last minute again, because Home Assistant writes with a delay.
+      [undefined, new Date(NOW - 60_000).toISOString()],
       ['5minute', new Date(TODAY).toISOString()],
       ['hour', new Date(TODAY).toISOString()],
     ]);

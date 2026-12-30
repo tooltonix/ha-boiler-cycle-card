@@ -7,6 +7,8 @@ export type CallWS = <T>(message: { type: string } & Record<string, unknown>) =>
 const HOUR = 3_600_000;
 /** How far back single burns are shown. Home Assistant keeps the history for 10 days by default. */
 export const HISTORY_DAYS = 10;
+const OVERLAP = 60_000;
+const DELAY = 10_000;
 
 /** States as Home Assistant sends them: `s` is the state, the times are seconds. */
 interface RawState {
@@ -88,12 +90,29 @@ export class Recorder {
   private range = '';
   private recentFrom = 0;
 
+  get historyLoaded(): boolean {
+    return this.historyUntil !== null;
+  }
+
+  get statisticsLoaded(): boolean {
+    return this.range !== '';
+  }
+
   constructor(private readonly wanted: Wanted) {}
+
+  /** A change that was seen live. Between two requests there can be several. */
+  note(id: string, change: Change): void {
+    const known = this.loaded.history.get(id) ?? [];
+    if (change.at <= (known.at(-1)?.at ?? Number.NEGATIVE_INFINITY)) return;
+    this.loaded.history.set(id, [...known, change]);
+  }
 
   async loadHistory(callWS: CallWS, now: number): Promise<void> {
     const { states } = this.wanted;
     if (states.length === 0) return;
-    const start = this.historyUntil ?? now - HISTORY_DAYS * 24 * HOUR;
+    // Home Assistant writes with a short delay, so the last minute is asked for again.
+    const start =
+      this.historyUntil === null ? now - HISTORY_DAYS * 24 * HOUR : this.historyUntil - OVERLAP;
     const answer = await callWS<Record<string, unknown>>({
       type: 'history/history_during_period',
       start_time: iso(start),
@@ -105,8 +124,13 @@ export class Recorder {
     });
     const { history } = this.loaded;
     for (const id of states) {
-      const before = (history.get(id) ?? []).filter(({ at }) => at < start);
-      history.set(id, [...before, ...readHistory(answer[id])]);
+      const known = history.get(id) ?? [];
+      history.set(id, [
+        ...known.filter(({ at }) => at < start),
+        ...readHistory(answer[id]),
+        // Seen live while Home Assistant was still writing or answering.
+        ...known.filter(({ at }) => at > now - DELAY),
+      ]);
     }
     this.loaded.from = Math.min(this.loaded.from, start);
     this.historyUntil = now;

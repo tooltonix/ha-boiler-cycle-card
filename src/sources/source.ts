@@ -25,4 +25,4 @@ export interface Boiler {
 
 /** What the card needs at least (SRC-4). */
 export const isEnough = ({ entities }: Boiler): boolean =>
-  Boolean(entities.starts || entities.burner);
+  Boolean(entities.starts || entities.heating_starts || entities.burner);

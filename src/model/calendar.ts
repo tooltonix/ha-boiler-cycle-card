@@ -29,6 +29,10 @@ function localTime(at: number, timeZone: string): number {
   return Date.UTC(year, month - 1, day, hour, minute, second);
 }
 
+/** The hour on the clock in that zone. */
+export const localHour = (at: number, timeZone: string): number =>
+  new Date(localTime(at, timeZone)).getUTCHours();
+
 /** When the day begins whose midnight is written as if it were UTC. */
 function startOfDay(midnight: number, timeZone: string): number {
   // The offsets before and after a possible change of the clock.

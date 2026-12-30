@@ -1,0 +1,84 @@
+sectionheader
+  heading "Boiler" [level=2]
+  button "What does this mean?" (What does this mean?)
+status [live=polite]
+  text "No connection to the boiler since Jan 15, 13:20. The past stays visible."
+text "No connection to the boiler since Jan 15, 13:20. The past stays visible."
+strong
+  text "Rather short burns"
+paragraph
+  text "Today: 18 starts for heating, 8.2 minutes each"
+paragraph
+  text "1 cycling phase"
+heading "Last 24 hours" [level=3]
+paragraph
+  text "27 burns, 1 cycling phase"
+text "Heating"
+text "Hot water"
+text "Cycling phase (many short burns)"
+text "No data"
+slider "Last 24 hours: 27 burns, 1 cycling phase"
+button "Previous burn"
+paragraph
+  strong
+    text "Heating, 12:55, 9 min"
+paragraph
+  text "59 min pause before it"
+button "Next burn" [disabled]
+list
+  listitem [level=1]
+    text "09:40 to 11:56: 13 short burns, about 3.3 minutes each"
+button "Show as table"
+heading "Past days" [level=3]
+group "Past days"
+  button "7 days" [pressed=true]
+  button "30 days"
+paragraph
+  text "Jan 9 to Jan 15: 28 starts per day on average"
+text "Heating"
+text "Hot water"
+slider "Starts per day, Minutes per start, heating"
+text "from 10 min: long burns"
+text "under 5 min: short cycling"
+button "Show as table"
+button "Back to today" [disabled]
+button "Previous day"
+paragraph
+  strong
+    text "Today"
+  text ","
+  text "January 15"
+paragraph
+  text "Rather short burns, so far, 1 cycling phase"
+button "Next day" [disabled]
+table
+  rowgroup
+    row
+      cell
+      columnheader "Heating"
+        text "Heating"
+      columnheader "Hot water"
+        text "Hot water"
+  row
+    rowheader "Starts"
+      text "Starts"
+    cell "18"
+      text "18"
+    cell "1"
+      text "1"
+  row
+    rowheader "Burner time"
+      text "Burner time"
+    cell "2 h 29 min"
+      text "2 h 29 min"
+    cell "14 min"
+      text "14 min"
+  row
+    rowheader "Per start"
+      text "Per start"
+    cell "8.2 min"
+      text "8.2 min"
+    cell "14 min"
+      text "14 min"
+paragraph
+  text "Half of the burns for heating lasted 4 min or less."

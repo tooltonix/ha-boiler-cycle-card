@@ -1,0 +1,129 @@
+sectionheader
+  heading "Boiler" [level=2]
+  button "What does this mean?" (What does this mean?)
+status [live=polite]
+strong
+  text "Rather short burns"
+paragraph
+  text "Today: 20 starts, 8.7 minutes each"
+paragraph
+  text "1 cycling phase"
+paragraph
+  text "The counters do not tell heating from hot water, so this covers both."
+paragraph
+  strong
+    text "Heating"
+  text "since 13:48"
+paragraph
+  text "Power 32 %"
+paragraph
+  text "Flow 52.4 °C, target 55 °C"
+heading "Last 24 hours" [level=3]
+paragraph
+  text "28 burns, 1 cycling phase"
+text "Heating"
+text "Hot water"
+text "Cycling phase (many short burns)"
+slider "Last 24 hours: 28 burns, 1 cycling phase"
+button "Previous burn"
+paragraph
+  strong
+    text "Heating, 13:48, 12 min"
+paragraph
+  text "still running, 44 min pause before it"
+button "Next burn" [disabled]
+list
+  listitem [level=1]
+    text "09:40 to 11:56: 13 short burns, about 3.3 minutes each"
+button "Show as table"
+heading "Past days" [level=3]
+group "Past days"
+  button "7 days" [pressed=true]
+  button "30 days"
+paragraph
+  text "Jan 9 to Jan 15: 28 starts per day on average"
+text "Heating and hot water"
+slider "Starts per day, Minutes per start"
+text "from 10 min: long burns"
+text "under 5 min: short cycling"
+button "Show as table"
+button "Back to today" [disabled]
+button "Previous day"
+paragraph
+  strong
+    text "Today"
+  text ","
+  text "January 15"
+paragraph
+  text "Rather short burns, so far, 1 cycling phase"
+button "Next day" [disabled]
+table
+  rowgroup
+    row
+      cell
+      columnheader "Heating and hot water"
+        text "Heating and hot water"
+  row
+    rowheader "Starts"
+      text "Starts"
+    cell "20"
+      text "20"
+  row
+    rowheader "Burner time"
+      text "Burner time"
+    cell "2 h 55 min"
+      text "2 h 55 min"
+  row
+    rowheader "Per start"
+      text "Per start"
+    cell "8.7 min"
+      text "8.7 min"
+paragraph
+  text "Half of the burns for heating lasted 4 min or less."
+text "These entities are disabled in Home Assistant: Starts for heating, Burner minutes for heating, Starts for hot water, and Burner minutes for hot water. Enable them on their device page."
+heading "What the card found" [level=3]
+DescriptionList
+  term
+    text "All burner starts"
+  definition
+    text "sensor.boiler_starts"
+  term
+    text "All burner minutes"
+  definition
+    text "sensor.boiler_minutes"
+  term
+    text "Starts for heating"
+  definition
+    text "disabled in Home Assistant"
+  term
+    text "Burner minutes for heating"
+  definition
+    text "disabled in Home Assistant"
+  term
+    text "Starts for hot water"
+  definition
+    text "disabled in Home Assistant"
+  term
+    text "Burner minutes for hot water"
+  definition
+    text "disabled in Home Assistant"
+  term
+    text "Burner on or off"
+  definition
+    text "binary_sensor.boiler_flame"
+  term
+    text "Hot water on or off"
+  definition
+    text "binary_sensor.boiler_water"
+  term
+    text "Burner power"
+  definition
+    text "sensor.boiler_power"
+  term
+    text "Flow temperature"
+  definition
+    text "sensor.boiler_flow"
+  term
+    text "Target of the flow temperature"
+  definition
+    text "sensor.boiler_flow_target"
