@@ -1,3 +1,5 @@
+<img src="docs/images/logo.png" width="96" alt="Logo of Boiler Cycle Card: a flame with a circular arrow">
+
 # Boiler Cycle Card
 
 > **Status: planning.** There is nothing to install yet. This repository contains the specification. The [roadmap](docs/roadmap.md) says what comes next.
